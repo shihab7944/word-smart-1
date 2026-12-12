@@ -255,7 +255,7 @@
   <!-- ================= HOME / LEARNING PATH ================= -->
   <section id="view-home" class="view active">
     <div class="pad">
-      <h1 class="app-h">Word Smart 1</h1>
+      <div style="display:flex;align-items:center;justify-content:space-between;"><h1 class="app-h">Word Smart 1</h1><button id="btn-sfx" type="button" aria-label="Sound on/off" style="background:none;border:none;font-size:24px;padding:6px;cursor:pointer;">🔊</button></div>
       <div class="hero-card" id="hero-card">
         <div class="caps">Next lesson: <span id="hero-kind">Learn words</span></div>
         <div class="lesson-title" id="hero-title">Learn <span class="hl-box">5 new words</span></div>
@@ -587,6 +587,84 @@ function playAudio(n, word){
 }
 function hasClip(n){ return !!AUDIO[n]; }
 
+/* --- sound effects + haptic feedback --- */
+var SFX_ON = true;
+try{ SFX_ON = localStorage.getItem('ws1-sfx') !== 'off'; }catch(e){}
+var _ac = null;
+function audioCtx(){
+  try{
+    if(!_ac){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; _ac = new AC(); }
+    if(_ac.state === 'suspended') _ac.resume();
+    return _ac;
+  }catch(e){ return null; }
+}
+function tone(freq, t0, dur, type, vol, slideTo){
+  var ac = audioCtx(); if(!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, ac.currentTime + t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + t0 + dur);
+  g.gain.setValueAtTime(0.0001, ac.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.18, ac.currentTime + t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.05);
+}
+function sfx(name){
+  if(!SFX_ON) return;
+  try{
+    if(name === 'tap'){ tone(620, 0, 0.05, 'triangle', 0.05); }
+    else if(name === 'correct'){ tone(659.25, 0, 0.14, 'sine', 0.2); tone(987.77, 0.09, 0.24, 'sine', 0.2); }
+    else if(name === 'wrong'){ tone(196, 0, 0.3, 'sawtooth', 0.09, 130); }
+    else if(name === 'heart'){ tone(392, 0, 0.16, 'triangle', 0.16, 262); tone(262, 0.14, 0.26, 'triangle', 0.16, 196); }
+    else if(name === 'complete'){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, i * 0.11, 0.32, 'sine', 0.2); }); }
+  }catch(e){}
+}
+function haptic(kind){
+  try{
+    var H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if(H){
+      if(kind === 'success') H.notification({type: 'SUCCESS'});
+      else if(kind === 'error') H.notification({type: 'ERROR'});
+      else if(kind === 'medium') H.impact({style: 'MEDIUM'});
+      else H.impact({style: 'LIGHT'});
+      return;
+    }
+  }catch(e){}
+  try{
+    if(navigator.vibrate){
+      if(kind === 'success') navigator.vibrate([12, 40, 18]);
+      else if(kind === 'error') navigator.vibrate([30, 40, 30]);
+      else if(kind === 'medium') navigator.vibrate(18);
+      else navigator.vibrate(8);
+    }
+  }catch(e){}
+}
+function feedbackFx(kind){
+  sfx(kind);
+  haptic(kind === 'correct' || kind === 'complete' ? 'success'
+       : kind === 'wrong' || kind === 'heart' ? 'error' : 'light');
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+  if(!b || b.disabled || b.id === 'btn-sfx') return;
+  if(b.classList.contains('mc-opt')) return; /* correct/wrong feedback follows */
+  feedbackFx('tap');
+}, true);
+(function(){
+  var b = document.getElementById('btn-sfx');
+  if(!b) return;
+  function paint(){ b.textContent = SFX_ON ? '\uD83D\uDD0A' : '\uD83D\uDD07'; }
+  paint();
+  b.onclick = function(){
+    SFX_ON = !SFX_ON;
+    try{ localStorage.setItem('ws1-sfx', SFX_ON ? 'on' : 'off'); }catch(e){}
+    paint();
+    if(SFX_ON) feedbackFx('tap');
+  };
+})();
+
+
 /* --- points: correct answers earn 45–79 by speed; wrong earns 0 --- */
 function pointsFor(elapsedMs){
   const s = Math.max(0, Math.floor(elapsedMs / 1000));
@@ -715,28 +793,47 @@ function levelStats(level){
 /* Planting: intro, then the 6-step flower sequence per word (study §2.2):
    MC native->target, MC target->native, typing native->target, repeat all three. */
 function buildLearnSteps(batch){
+  /* Planting: introduce each word and test it once right away, then jumble
+     every remaining test across the batch so the student cannot predict
+     which word comes next and must actually recall it. */
   var steps = [];
-  batch.forEach(function(w){
+  var queues = batch.map(function(w){
     steps.push({kind:'intro', n:w.n, plant:true});
     steps.push({kind:'mc', n:w.n, dir:'bn2en', plant:true});
-    steps.push({kind:'mc', n:w.n, dir:'en2bn', plant:true});
-    steps.push({kind:'type', n:w.n, plant:true});
-    steps.push({kind:'mc', n:w.n, dir:'bn2en', plant:true});
-    steps.push({kind:'mc', n:w.n, dir:'en2bn', plant:true});
-    steps.push({kind:'type', n:w.n, plant:true});
+    return [
+      {kind:'mc', n:w.n, dir:'en2bn', plant:true},
+      {kind:'type', n:w.n, plant:true},
+      {kind:'mc', n:w.n, dir:'bn2en', plant:true},
+      {kind:'mc', n:w.n, dir:'en2bn', plant:true},
+      {kind:'type', n:w.n, plant:true}
+    ];
   });
+  /* deal the remaining tests out in shuffled rounds: every word appears
+     once per round, so no word is ever tested twice in a row */
+  var lastN = steps.length ? steps[steps.length - 1].n : -1;
+  while(queues.some(function(q){ return q.length; })){
+    var round = shuffle(queues.filter(function(q){ return q.length; }));
+    if(round.length > 1 && round[0][0].n === lastN){
+      var tmp = round[0]; round[0] = round[1]; round[1] = tmp;
+    }
+    round.forEach(function(q){
+      var step = q.shift();
+      steps.push(step);
+      lastN = step.n;
+    });
+  }
   return steps;
 }
 /* Review: one test per due word; typing from stage >= 3, MC before that (study §2.3). */
 function buildReviewSteps(words){
-  return words.map(function(w){
+  return shuffle(words.slice()).map(function(w){
     var st = getState(w.n);
     if(st.stage >= 3) return {kind:'type', n:w.n};
     return {kind:'mc', n:w.n, dir: Math.random() < 0.5 ? 'bn2en' : 'en2bn'};
   });
 }
-function buildSpeedSteps(words){ return words.map(function(w){ return {kind:'mc', n:w.n, dir: Math.random() < 0.5 ? 'bn2en' : 'en2bn'}; }); }
-function buildPronSteps(words){ return words.map(function(w){ return {kind:'pron', n:w.n}; }); }
+function buildSpeedSteps(words){ return shuffle(words.slice()).map(function(w){ return {kind:'mc', n:w.n, dir: Math.random() < 0.5 ? 'bn2en' : 'en2bn'}; }); }
+function buildPronSteps(words){ return shuffle(words.slice()).map(function(w){ return {kind:'pron', n:w.n}; }); }
 
 /* Pick a batch of new words for a Learn session (daily cap 10, batch max 5). */
 function pickLearnBatch(level){
@@ -986,6 +1083,7 @@ function feedbackLine(body, good, text){
   body.appendChild(d);
 }
 function onStepCorrect(step, elapsedMs){
+  feedbackFx('correct');
   var res = gradeStepResult(step, true, S.usedHint, elapsedMs);
   S.correct++;
   S.points += res.points;
@@ -998,6 +1096,7 @@ function onStepCorrect(step, elapsedMs){
   return res;
 }
 function onStepWrong(step){
+  feedbackFx('wrong');
   var res = gradeStepResult(step, false, false, 0);
   S.wrong++;
   /* re-show the introduction card to reinforce, then continue; re-queue the word
@@ -1058,6 +1157,7 @@ function renderMC(body, step){
   };
 }
 function speedLoseHeart(step){
+  feedbackFx('heart');
   /* A wrong answer or a timeout in Speed review is a miss: lose a heart,
      reset the word to the 4h rung, and end the session when hearts run out. */
   S.hearts--;
@@ -1180,6 +1280,7 @@ function renderPron(body, step){
   setTimeout(function(){ playWordAudio(w, null); }, 300);
 }
 function finishSession(){
+  feedbackFx('complete');
   stopTimer();
   if(!S) return;
   var mode = S.mode, batch = S.batch || [];
