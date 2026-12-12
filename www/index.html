@@ -703,42 +703,183 @@ function audioCtx(){
     return _ac;
   }catch(e){ return null; }
 }
-function tone(freq, t0, dur, type, vol, slideTo){
+/* Sound set recreated by detailed analysis of the original app's effects
+   (pitch contour, harmonic levels, envelope, stereo width measured from the
+   APK sounds) and rebuilt with Web Audio synthesis only — no audio files.
+   flower/reviewing = rising sine glissandi (not arpeggios); wrong = low
+   69->63Hz tone with dominant 3rd harmonic; fail = sawtooth E3->B2
+   (fail_full adds F2); bloom = F-major bell chord; complete = C6->C7 bells;
+   celebration = G bell swell for a perfect session. */
+var _master = null, _verb = null;
+function masterOut(){
+  var ac = audioCtx(); if(!ac) return null;
+  if(!_master){
+    _master = ac.createGain(); _master.gain.value = 0.9;
+    _master.connect(ac.destination);
+    /* generated noise impulse response for a short room tail */
+    var len = Math.floor(ac.sampleRate * 0.9);
+    var ir = ac.createBuffer(2, len, ac.sampleRate);
+    for(var ch = 0; ch < 2; ch++){
+      var d = ir.getChannelData(ch);
+      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    _verb = ac.createConvolver(); _verb.buffer = ir;
+    var vg = ac.createGain(); vg.gain.value = 0.5;
+    _verb.connect(vg); vg.connect(_master);
+  }
+  return _master;
+}
+function sfxDest(pan, verbAmt){
+  var ac = audioCtx(), out = masterOut();
+  var g = ac.createGain();
+  var dest = out;
+  if(pan && ac.createStereoPanner){
+    var p = ac.createStereoPanner(); p.pan.value = pan;
+    g.connect(p); p.connect(out); dest = p;
+  } else g.connect(out);
+  if(verbAmt){
+    var send = ac.createGain(); send.gain.value = verbAmt;
+    g.connect(send); send.connect(_verb);
+  }
+  return g;
+}
+/* one partial: freq glide f0->f1 (ease-out curve), swell to peak at peakT,
+   then exponential decay with time constant tau */
+function partial(type, f0, f1, t0, dur, peak, peakT, tau, swell, kfac, dest){
   var ac = audioCtx(); if(!ac) return;
-  var o = ac.createOscillator(), g = ac.createGain();
-  o.type = type || 'sine';
-  o.frequency.setValueAtTime(freq, ac.currentTime + t0);
-  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ac.currentTime + t0 + dur);
-  g.gain.setValueAtTime(0.0001, ac.currentTime + t0);
-  g.gain.exponentialRampToValueAtTime(vol || 0.18, ac.currentTime + t0 + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + dur);
-  o.connect(g); g.connect(ac.destination);
-  o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.05);
+  var start = ac.currentTime + t0;
+  var o = ac.createOscillator(); o.type = type || 'sine';
+  if(f1 && f1 !== f0){
+    var N = 40, curve = new Float32Array(N), k = dur * (kfac || 1.4);
+    for(var i = 0; i < N; i++){
+      var tt = dur * i / (N - 1);
+      var prog = (1 - Math.exp(-tt / k)) / (1 - Math.exp(-dur / k));
+      curve[i] = f0 * Math.pow(f1 / f0, prog);
+    }
+    o.frequency.setValueCurveAtTime(curve, start, dur);
+  } else o.frequency.setValueAtTime(f0, start);
+  var g = ac.createGain();
+  var M = 48, env = new Float32Array(M);
+  for(var j = 0; j < M; j++){
+    var t = dur * j / (M - 1), v;
+    if(t < peakT) v = Math.pow(t / Math.max(peakT, 0.001), swell || 1.5);
+    else v = Math.exp(-(t - peakT) / tau);
+    env[j] = Math.max(0.0001, peak * v);
+  }
+  g.gain.setValueCurveAtTime(env, start, dur);
+  o.connect(g); g.connect(dest);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+function bell(freq, t0, dur, partials, dest){
+  partials.forEach(function(p){
+    partial('sine', freq * p[0], null, t0, dur, p[1], 0.006, p[2], 1.2, 1.4, dest);
+  });
+}
+function sawNote(freq, t0, dur, peak, dest){
+  var ac = audioCtx(); if(!ac) return;
+  var start = ac.currentTime + t0;
+  var o = ac.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(freq, start);
+  var lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+  lp.frequency.value = 2600; lp.Q.value = 0.4;
+  var g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(peak, start + 0.015);
+  g.gain.setValueAtTime(peak, start + Math.max(0.016, dur - 0.06));
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(lp); lp.connect(g); g.connect(dest);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+function noiseClick(t0, dur, peak, lpFreq, dest){
+  var ac = audioCtx(); if(!ac) return;
+  var start = ac.currentTime + t0;
+  var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  var buf = ac.createBuffer(1, len, ac.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+  var src = ac.createBufferSource(); src.buffer = buf;
+  var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = lpFreq;
+  var g = ac.createGain(); g.gain.value = peak;
+  src.connect(lp); lp.connect(g); g.connect(dest);
+  src.start(start);
 }
 function sfx(name){
-  /* Sound set recreated with Web Audio synthesis, matched to the measured
-     character of the original app's effects (duration + pitch contour):
-     tap = short low thock; correct = quick rising arpeggio (flower in Learn,
-     lower reviewing arpeggio in Review); wrong = descending low buzz;
-     heart/fail = two descending low notes; bloom = sustained high shimmer;
-     complete = ascending sparkle; pop = short high blip. */
   if(!SFX_ON) return;
   try{
-    if(name === 'tap'){ tone(95, 0, 0.08, 'sine', 0.12, 60); }
-    else if(name === 'pop'){ tone(880, 0, 0.07, 'sine', 0.14, 660); }
+    if(!audioCtx()) return;
+    if(name === 'tap'){
+      var d1 = sfxDest(0, 0);
+      partial('sine', 110, 52, 0, 0.12, 0.5, 0.004, 0.016, 1, 0.25, d1);
+      noiseClick(0, 0.03, 0.10, 900, d1);
+    }
+    else if(name === 'pop'){
+      var d2 = sfxDest(0, 0);
+      partial('sine', 840, 895, 0, 0.09, 0.32, 0.012, 0.016, 1.2, 1.4, d2);
+      partial('sine', 1680, 1790, 0, 0.06, 0.01, 0.01, 0.01, 1.2, 1.4, d2);
+    }
     else if(name === 'correct'){
       if(typeof S !== 'undefined' && S && S.mode && S.mode !== 'learn'){
-        tone(370, 0, 0.1, 'sine', 0.16); tone(587, 0.05, 0.1, 'sine', 0.16); tone(880, 0.1, 0.16, 'sine', 0.16);
+        /* reviewing: 290->935Hz gliss, strong octave partial */
+        var d3 = sfxDest(0, 0.04);
+        partial('sine', 290, 935, 0, 0.24, 0.26, 0.06, 0.05, 2.2, 0.8, d3);
+        partial('sine', 580, 1870, 0, 0.20, 0.20, 0.05, 0.028, 2.2, 0.8, d3);
+        partial('sine', 870, 2805, 0, 0.16, 0.013, 0.04, 0.02, 2.2, 0.8, d3);
       } else {
-        tone(740, 0, 0.1, 'sine', 0.14); tone(932, 0.05, 0.1, 'sine', 0.14); tone(1245, 0.1, 0.18, 'sine', 0.14);
+        /* flower: 515->1470Hz pure sine gliss, slow swell */
+        var d4 = sfxDest(0, 0.04);
+        partial('sine', 515, 1470, 0, 0.26, 0.19, 0.09, 0.09, 2.6, 1.1, d4);
+        partial('sine', 1030, 2940, 0, 0.22, 0.008, 0.08, 0.05, 2.6, 1.1, d4);
       }
     }
-    else if(name === 'wrong'){ tone(247, 0, 0.2, 'sawtooth', 0.07, 196); tone(196, 0.16, 0.3, 'sawtooth', 0.07, 175); tone(98, 0, 0.42, 'sine', 0.1, 87); }
-    else if(name === 'heart'){ tone(156, 0, 0.2, 'triangle', 0.18, 147); tone(123, 0.18, 0.28, 'triangle', 0.18, 110); }
-    else if(name === 'bloom'){ tone(1397, 0, 0.6, 'sine', 0.1); tone(2093, 0.08, 0.5, 'sine', 0.05); }
+    else if(name === 'wrong'){
+      /* 69->63Hz fundamental, dominant 3rd harmonic decaying faster */
+      var d5 = sfxDest(-0.25, 0.03);
+      partial('sine', 69, 63, 0, 0.85, 0.45, 0.004, 0.30, 1, 0.35, d5);
+      partial('sine', 138, 126, 0, 0.7, 0.13, 0.004, 0.25, 1, 0.35, d5);
+      partial('sine', 207, 189, 0, 0.8, 0.82, 0.004, 0.18, 1, 0.35, d5);
+      partial('sine', 414, 378, 0, 0.4, 0.08, 0.004, 0.06, 1, 0.35, d5);
+    }
+    else if(name === 'heart'){
+      var d6 = sfxDest(0, 0.10);
+      var lastHeart = (typeof S !== 'undefined' && S && S.hearts <= 1);
+      if(lastHeart){
+        /* fail_full: E3 -> B2 -> F2 */
+        sawNote(164.8, 0, 0.36, 0.30, d6);
+        sawNote(123.5, 0.34, 0.23, 0.30, d6);
+        sawNote(87.3, 0.55, 0.65, 0.32, d6);
+      } else {
+        /* fail: E3 -> B2 */
+        sawNote(164.8, 0, 0.15, 0.32, d6);
+        sawNote(123.5, 0.13, 0.26, 0.32, d6);
+      }
+    }
+    else if(name === 'bloom'){
+      /* fully_grown: F-major bell chord, F6 on top */
+      var d7 = sfxDest(0, 0.16);
+      bell(1397, 0, 0.95, [[1, 0.34, 0.28], [2, 0.007, 0.1]], d7);
+      bell(1046.5, 0, 0.95, [[1, 0.12, 0.26]], d7);
+      bell(880, 0, 0.95, [[1, 0.11, 0.24]], d7);
+      bell(1760, 0, 0.95, [[1, 0.12, 0.18]], d7);
+      bell(698.5, 0, 0.95, [[1, 0.05, 0.30]], d7);
+    }
     else if(name === 'complete'){
-      tone(1047, 0, 0.35, 'sine', 0.12); tone(1319, 0.12, 0.35, 'sine', 0.12);
-      tone(1568, 0.24, 0.5, 'sine', 0.12); tone(2093, 0.36, 0.9, 'sine', 0.1);
+      var perfect = (typeof S !== 'undefined' && S && S.wrong === 0 && S.correct > 0);
+      if(perfect){
+        /* celebration: G bell swell */
+        var d8 = sfxDest(0, 0.18);
+        [[0, 2093, 0.16], [0.05, 1568, 0.36], [0.10, 784, 0.14],
+         [0.22, 1568, 0.34], [0.45, 1568, 0.36], [0.70, 1568, 0.40]].forEach(function(n){
+          bell(n[1], n[0], 1.4, [[1, n[2], 0.5], [2, n[2] * 0.18, 0.3],
+                                 [3, n[2] * 0.10, 0.2], [4, n[2] * 0.07, 0.15]], d8);
+        });
+      } else {
+        /* session_end: C6 bell with bright attack partials, then C7 */
+        var d9 = sfxDest(0, 0.14);
+        bell(1046.5, 0, 1.2, [[1, 0.42, 0.35], [2, 0.04, 0.08], [3, 0.03, 0.06],
+                              [4, 0.04, 0.05], [5, 0.03, 0.04], [5.5, 0.14, 0.05],
+                              [6.8, 0.09, 0.04], [7, 0.04, 0.03]], d9);
+        bell(2093, 0.35, 1.65, [[1, 0.30, 0.55], [0.5, 0.034, 0.4], [2, 0.006, 0.1]], d9);
+      }
     }
   }catch(e){}
 }
