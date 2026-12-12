@@ -8,243 +8,278 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
+  /* Design tokens measured from the official Memrise Android app resources
+     (v2025.09.03.0): colours, radii, type sizes, spacing, animation durations.
+     Own implementation; no Memrise assets used. */
   :root{
-    --yellow:#FFC800; --yellow-d:#E6B400; --yellow-soft:#FFF3BF; --yellow-pale:#FFFBEA;
-    --ink:#111111; --ink2:#333333; --muted:#6B6B6B; --line:#EDEBE2; --card:#ffffff;
-    --green:#2FA84F; --green-d:#1E7A34; --mint:#DDF5E1; --mint-d:#BFE8C8;
-    --red:#D93025; --pink:#FCE4E4; --pink2:#F9B8C4; --grey-dot:#C9C9C9;
-    --bg:#FFFDF0; --sheet:#ffffff;
+    --yellow:#FFBB00; --yellow-d:#D2A301; --yellow-light:#FEDB64;
+    --bg:#FCFAF2; --session-bg:#F3F3F3; --card:#FFFFFF;
+    --ink:#293749; --ink-dark:#001122; --ink2:#536175;
+    --charcoal100:#E7EAF0; --charcoal200:#E3E7EF; --charcoal300:#D9DEE8;
+    --charcoal600:#A8AEBA; --charcoal700:#8E94A0; --charcoal900:#4D5057; --charcoal1000:#292A2E;
+    --muted:#8E94A0; --line:#E7EAF0;
+    --green200:#80D0BB; --green400:#00B081; --green600:#00A57A; --green800:#174037;
+    --blue200:#95D8E6; --blue400:#009FBB; --blue600:#127097; --blue800:#254172;
+    --red200:#FEC0C3; --red400:#F6606A; --red600:#B13039;
+    --purple200:#D1C9E8; --purple400:#9988CD; --purple600:#60518F; --purple800:#261A52;
+    --coral:#FF976A; --pink:#EA5086;
+    --ease:cubic-bezier(0.4,0,0.2,1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif;}
+    font-family:"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif;}
   body{min-height:100vh;min-height:100dvh;}
-  button{font-family:inherit;cursor:pointer;}
+  button{font-family:inherit;cursor:pointer;color:inherit;}
   .hidden{display:none !important;}
   .small{font-size:13px;color:var(--muted);line-height:1.5;}
-  .caps{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:800;}
-  .hl-box{background:#fff;border-radius:10px;padding:2px 10px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+  .caps{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--charcoal600);font-weight:700;}
+  .hl-box{background:var(--yellow);border-radius:4px;padding:1px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
 
   /* ---------- phone shell ---------- */
   .phone{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;
-    background:var(--bg);padding-bottom:86px;}
-  .view{display:none;} .view.active{display:block;}
+    background:var(--bg);padding-bottom:72px;}
+  .view{display:none;} .view.active{display:block;animation:viewin .3s var(--ease);}
+  @keyframes viewin{from{opacity:0;transform:scale(.985);}to{opacity:1;transform:scale(1);}}
   .pad{padding:16px 16px 8px;}
-  h1.app-h{font-size:30px;line-height:1.15;font-weight:900;margin:4px 0 8px;letter-spacing:-.3px;}
-  h2.sec{font-size:20px;font-weight:900;margin:22px 0 10px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;
-    box-shadow:0 2px 8px rgba(0,0,0,.05);}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;
-    font-weight:800;font-size:16px;padding:13px 22px;transition:transform .06s ease, box-shadow .06s ease;}
-  .btn:active{transform:translateY(2px);}
-  .btn-yellow{background:var(--yellow);color:#111;box-shadow:0 3px 0 rgba(0,0,0,.16);}
-  .btn-yellow:active{box-shadow:0 1px 0 rgba(0,0,0,.16);}
-  .btn-white{background:#fff;color:#111;border:2px solid #E4E4E4;box-shadow:0 3px 0 #DCDCDC;}
-  .btn-white:active{box-shadow:0 1px 0 #DCDCDC;}
+  h1.app-h{font-size:28px;line-height:1.15;font-weight:800;margin:4px 0 12px;color:var(--ink);}
+  h2.sec{font-size:20px;font-weight:800;margin:22px 0 10px;}
+  .card{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 6px 16px rgba(41,55,73,.10);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:22px;
+    font-weight:800;font-size:20px;padding:14px 22px;line-height:1.2;
+    transition:transform .075s var(--ease), background .15s var(--ease);}
+  .btn:active{transform:scale(.97);}
+  .btn-yellow{background:var(--yellow);color:var(--ink);}
+  .btn-yellow:active{background:var(--yellow-d);}
+  .btn-white{background:var(--bg);color:var(--ink);border:2px solid var(--charcoal300);font-size:16px;padding:12px 20px;}
   .btn-ghost{background:none;border:none;color:var(--ink);font-weight:700;font-size:15px;padding:8px 4px;}
   .btn-block{width:100%;}
-  .btn:disabled{opacity:.45;cursor:default;transform:none;}
+  .btn:disabled{background:var(--charcoal300);color:var(--charcoal600);cursor:default;transform:none;}
   .link-btn{background:none;border:none;color:var(--ink);font-weight:700;font-size:15px;padding:6px 0;text-decoration:underline;}
 
-  /* ---------- bottom nav ---------- */
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid var(--line);
-    padding-bottom:env(safe-area-inset-bottom);}
-  .tabbar-in{max-width:430px;margin:0 auto;display:flex;}
-  .tab{flex:1;background:none;border:none;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
-    color:#111;font-size:11px;font-weight:700;}
+  /* ---------- bottom nav (56dp, off-white, 1dp separator) ---------- */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--bg);
+    border-top:1px solid rgba(41,42,46,.10);padding-bottom:env(safe-area-inset-bottom);}
+  .tabbar-in{max-width:430px;margin:0 auto;display:flex;height:56px;}
+  .tab{flex:1;background:none;border:none;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:var(--ink);font-size:12px;font-weight:600;}
   .tab svg{display:block;}
-  .tab .tab-label{border-bottom:3px solid transparent;padding-bottom:2px;}
-  .tab.active .tab-label{border-bottom-color:#111;}
-  .tab .tab-ico{opacity:.55;} .tab.active .tab-ico{opacity:1;}
+  .tab .tab-ico{display:flex;align-items:center;justify-content:center;min-width:52px;height:26px;border-radius:999px;opacity:.55;transition:background .2s var(--ease),opacity .2s var(--ease);}
+  .tab.active .tab-ico{background:var(--yellow);opacity:1;}
+  .tab .tab-label{opacity:.65;}
+  .tab.active .tab-label{opacity:1;font-weight:800;}
 
-  /* ---------- home: hero card ---------- */
-  .hero-card{background:var(--yellow-pale);border:1px solid #F3E9B8;border-radius:20px;padding:18px 16px 16px;position:relative;}
-  .hero-card .lesson-title{font-size:24px;font-weight:900;line-height:1.2;margin:8px 0 6px;}
-  .hero-card .hero-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;}
-  .nav-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:20px;
-    padding:16px;margin-top:12px;cursor:pointer;width:100%;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.04);}
-  .nav-card b{font-size:17px;font-weight:800;display:block;}
-  .nav-card .sub{font-size:14px;color:var(--muted);margin-top:2px;}
-  .nav-card .chev{margin-left:auto;font-size:22px;color:#999;font-weight:700;}
-  .nav-card.green{background:#EAF7EC;border-color:#CDEED3;}
-  .path-progress{font-size:15px;font-weight:800;margin:20px 0 4px;}
+  /* ---------- home: to-do hero card (black600, radius 24) ---------- */
+  .hero-card{background:var(--ink);color:var(--bg);border-radius:24px;padding:16px 16px 14px;position:relative;
+    box-shadow:0 6px 16px rgba(41,55,73,.18);}
+  .hero-card .caps{color:var(--charcoal600);}
+  .hero-card .lesson-title{font-size:24px;font-weight:800;line-height:1.25;margin:8px 0 6px;}
+  .hero-card .lesson-title .hl-box{color:var(--ink);}
+  .hero-card .small{color:var(--charcoal300);font-size:14px;}
+  .hero-card .hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;}
+  .hero-card .btn-ghost{color:var(--bg);}
+  .hero-card .btn-yellow{flex:0 0 auto;min-width:46%;}
+  .nav-card{display:flex;align-items:center;gap:12px;background:#fff;border:none;border-radius:24px;
+    padding:16px;margin-top:16px;cursor:pointer;width:100%;text-align:left;box-shadow:0 6px 16px rgba(41,55,73,.08);}
+  .nav-card b{font-size:17px;font-weight:800;display:block;color:var(--ink);}
+  .nav-card .sub{font-size:14px;color:var(--ink2);margin-top:2px;display:block;}
+  .nav-card .chev{margin-left:auto;font-size:22px;color:var(--charcoal600);font-weight:700;}
+  .nav-card.green{background:rgba(128,208,187,.35);}
+  .path-progress{font-size:16px;font-weight:800;margin:24px 0 4px;color:var(--ink);}
 
   /* ---------- learning path ---------- */
   .path{position:relative;margin:6px 0 10px;padding-left:2px;}
-  .path::before{content:"";position:absolute;left:25px;top:8px;bottom:8px;width:4px;background:#EFEAD0;border-radius:4px;}
-  .path-level{position:relative;margin:18px 0 6px;font-size:13px;font-weight:800;color:var(--muted);}
-  .path-level b{color:#111;}
+  .path::before{content:"";position:absolute;left:25px;top:8px;bottom:8px;width:4px;background:var(--green200);opacity:.5;border-radius:4px;}
+  .path-level{position:relative;margin:20px 0 6px;font-size:12px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--charcoal600);}
+  .path-level b{color:var(--ink);}
   .flower-row{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;background:none;border:none;width:100%;text-align:left;}
   .flower-ico{flex:0 0 54px;height:54px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
-  .flower-ico .dot{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;border:2px solid #fff;}
-  .dot.new{background:#2FA84F;} .dot.known{background:#C9C9C9;} .dot.due{background:#D93025;}
-  .flower-row .fw-name{font-size:16px;font-weight:800;}
+  .flower-ico .dot{position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg);}
+  .dot.new{background:var(--green400);} .dot.known{background:var(--charcoal300);} .dot.due{background:var(--yellow);}
+  .flower-row .fw-name{font-size:16px;font-weight:700;color:var(--ink);}
   .flower-row .fw-sub{font-size:13px;color:var(--muted);}
-  .flower-row.wilted .fw-name{color:#8A6D3B;}
-  .flower-row.wilted .flower-ico{filter:saturate(.35) brightness(.96);transform:rotate(8deg);}
-  .flower-row .fw-check{margin-left:auto;color:var(--green);font-weight:900;font-size:18px;}
+  .flower-row.wilted .fw-name{color:var(--charcoal900);}
+  .flower-row.wilted .flower-ico{filter:saturate(.35) brightness(.97);transform:rotate(8deg);}
+  .flower-row .fw-check{margin-left:auto;color:var(--green600);font-weight:800;font-size:18px;}
 
   /* ---------- lessons list ---------- */
-  .lesson-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;
-    padding:16px;margin-bottom:12px;width:100%;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.04);}
-  .lesson-row .bulb{flex:0 0 44px;height:44px;border-radius:14px;background:var(--yellow);display:flex;align-items:center;justify-content:center;}
-  .lesson-row b{font-size:17px;font-weight:800;display:block;}
-  .lesson-row .sub{font-size:13px;color:var(--muted);margin-top:2px;}
-  .lesson-row .chev{margin-left:auto;font-size:22px;color:#999;font-weight:700;}
+  .lesson-row{display:flex;align-items:center;gap:14px;background:#fff;border:none;border-radius:24px;
+    padding:16px;margin-bottom:16px;width:100%;text-align:left;box-shadow:0 6px 16px rgba(41,55,73,.08);}
+  .lesson-row .bulb{flex:0 0 48px;height:48px;border-radius:50%;background:var(--green200);display:flex;align-items:center;justify-content:center;}
+  .lesson-row b{font-size:17px;font-weight:800;display:block;color:var(--ink);}
+  .lesson-row .sub{font-size:13px;color:var(--ink2);margin-top:2px;display:block;}
+  .lesson-row .chev{margin-left:auto;font-size:22px;color:var(--charcoal600);font-weight:700;}
 
-  /* ---------- word lists screen ---------- */
+  /* ---------- word lists screen (level rows 60dp, white, elevation) ---------- */
   .top-row{display:flex;align-items:center;gap:10px;padding:14px 16px 0;}
-  .back-btn{background:none;border:none;font-size:26px;font-weight:800;padding:4px 8px 4px 0;line-height:1;}
+  .back-btn{background:none;border:none;font-size:26px;font-weight:800;padding:4px 8px 4px 0;line-height:1;color:var(--ink);}
   .search-pill{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 16px;
     font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px;}
   .sec-head{display:flex;justify-content:space-between;align-items:baseline;padding:18px 16px 8px;}
   .wl-card{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--yellow);
-    border-radius:18px;padding:14px;margin:0 16px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
-  .wl-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
-    border-radius:18px;padding:13px 14px;margin:0 16px 10px;}
-  .drag-dots{color:#B9B9B9;font-size:15px;letter-spacing:2px;line-height:1;flex:0 0 auto;}
-  .wl-ico{flex:0 0 40px;height:40px;border-radius:12px;background:var(--yellow-pale);display:flex;align-items:center;justify-content:center;}
-  .wl-name{font-size:16px;font-weight:800;}
-  .wl-sub{font-size:13px;color:var(--muted);margin-top:1px;}
-  .wl-menu{margin-left:auto;background:none;border:none;font-size:20px;color:#777;padding:4px 6px;font-weight:800;}
+    border-radius:15px;padding:14px;margin:0 16px;box-shadow:0 2px 8px rgba(41,55,73,.10);}
+  .wl-row{display:flex;align-items:center;gap:12px;background:#fff;border:none;min-height:60px;
+    border-radius:4px;padding:10px 14px;margin:0 8px 12px;box-shadow:0 2px 6px rgba(41,55,73,.14);}
+  .drag-dots{color:var(--charcoal600);font-size:15px;letter-spacing:2px;line-height:1;flex:0 0 auto;}
+  .wl-ico{flex:0 0 40px;height:40px;border-radius:50%;background:var(--green200);display:flex;align-items:center;justify-content:center;}
+  .wl-name{font-size:16px;font-weight:700;color:var(--ink);}
+  .wl-sub{font-size:14px;color:var(--charcoal900);margin-top:1px;}
+  .wl-menu{margin-left:auto;background:none;border:none;font-size:20px;color:var(--ink2);padding:4px 6px;font-weight:800;}
 
-  /* ---------- bottom sheet ---------- */
-  .sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
-  .sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:86vh;max-height:86dvh;
-    overflow-y:auto;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetup .28s ease-out;}
-  @keyframes sheetup{from{transform:translateY(60px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
-  .sheet-handle{width:44px;height:5px;border-radius:99px;background:#D8D8D8;margin:4px auto 14px;}
-  .sheet-title{font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px;margin:2px 0 2px;}
-  .sheet-sub{font-size:14px;color:var(--muted);margin:0 0 12px;}
-  .sheet-row{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:none;border-bottom:1px solid var(--line);
-    padding:15px 2px;text-align:left;}
+  /* ---------- bottom sheet (mode selector: black600) ---------- */
+  .sheet-back{position:fixed;inset:0;background:rgba(0,17,34,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;
+    animation:fadein .2s var(--ease);}
+  @keyframes fadein{from{opacity:0;}to{opacity:1;}}
+  .sheet{background:var(--ink);color:var(--bg);border-radius:15px 15px 0 0;width:100%;max-width:430px;max-height:86vh;max-height:86dvh;
+    overflow-y:auto;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:sheetup .25s var(--ease);}
+  @keyframes sheetup{from{transform:translateY(20%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--charcoal700);margin:4px auto 14px;}
+  .sheet-title{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;margin:2px 0 2px;color:#fff;}
+  .sheet-sub{font-size:14px;color:var(--charcoal300);margin:0 0 12px;}
+  .sheet-row{display:flex;align-items:center;gap:14px;width:100%;background:none;border:none;
+    border-bottom:1px solid rgba(252,250,242,.14);padding:14px 2px;text-align:left;color:var(--bg);}
   .sheet-row:last-of-type{border-bottom:none;}
-  .sheet-row .s-ico{flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
-  .sheet-row b{font-size:16px;font-weight:800;display:block;}
-  .sheet-row .sub{font-size:13px;color:var(--muted);margin-top:1px;}
-  .sheet-row .chev{margin-left:auto;font-size:20px;color:#999;font-weight:700;}
-  .s-ico.green{background:var(--mint);} .s-ico.red{background:#FDECEA;} .s-ico.yellow{background:var(--yellow-soft);}
-  .s-ico.pink{background:#FCE4EC;}
+  .sheet-row .s-ico{flex:0 0 52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);}
+  .sheet-row b{font-size:16px;font-weight:700;display:block;color:#fff;}
+  .sheet-row .sub{font-size:13px;color:var(--charcoal300);margin-top:1px;display:block;}
+  .sheet-row .chev{margin-left:auto;font-size:20px;color:var(--charcoal600);font-weight:700;}
+  .s-ico.green{background:var(--green200);} .s-ico.red{background:var(--red200);}
+  .s-ico.yellow{background:var(--yellow);} .s-ico.pink{background:var(--purple200);}
 
-  /* ---------- lesson session ---------- */
-  .lesson-top{padding:12px 16px 0;}
-  .lesson-bar{height:8px;background:#EFEAD0;border-radius:999px;overflow:hidden;}
-  .lesson-bar i{display:block;height:100%;background:var(--yellow);border-radius:999px;transition:width .4s ease;}
-  .lesson-head{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
-  .score-pill{background:#F1F1F1;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:800;min-width:60px;text-align:center;}
-  .score-pill.bump{animation:pop .3s ease-out;}
+  /* ---------- lesson session (bg #F3F3F3) ---------- */
+  #view-lesson{background:var(--session-bg);min-height:100vh;min-height:100dvh;}
+  .lesson-top{padding:0;}
+  .lesson-bar{height:5px;background:var(--green200);overflow:hidden;}
+  #view-lesson.mode-review .lesson-bar{background:var(--blue200);}
+  .lesson-bar i{display:block;height:100%;background:var(--green600);transition:width .8s var(--ease);}
+  #view-lesson.mode-review .lesson-bar i{background:var(--blue600);}
+  .lesson-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;}
+  .score-pill{background:var(--green800);color:#fff;border-radius:12px;padding:5px 14px;font-size:16px;
+    font-weight:700;min-width:64px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.2);}
+  #view-lesson.mode-review .score-pill{background:var(--blue800);}
+  .score-pill.bump{animation:pop .3s var(--ease);}
   @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.18);}100%{transform:scale(1);}}
-  .hearts{font-size:19px;letter-spacing:2px;color:var(--red);font-weight:900;}
-  .hearts .lost{color:#D8D8D8;}
-  .timer-bar{height:6px;background:#EFEAD0;border-radius:999px;overflow:hidden;margin-top:8px;}
-  .timer-bar i{display:block;height:100%;background:var(--red);border-radius:999px;}
-  .lesson-body{padding:18px 18px 8px;}
-  .intro-word{font-size:46px;font-weight:900;line-height:1.1;overflow-wrap:break-word;letter-spacing:-.5px;}
-  .intro-trans{font-size:20px;font-weight:700;line-height:1.4;margin-top:10px;}
-  .intro-trans .bn{font-size:19px;}
-  .syl-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-  .syl-pill{background:var(--mint);color:#1E7A34;font-weight:800;font-size:14px;border-radius:999px;padding:7px 13px;}
-  .ex-box{background:#FFFDF5;border:1px solid #F3E9B8;border-radius:14px;padding:12px 14px;margin-top:14px;text-align:left;}
+  .hearts{font-size:20px;letter-spacing:4px;color:var(--blue800);font-weight:800;}
+  .hearts .lost{color:var(--charcoal300);}
+  .timer-bar{height:5px;background:var(--red200);overflow:hidden;margin:8px 16px 0;border-radius:2px;}
+  .timer-bar i{display:block;height:100%;background:var(--red400);}
+  .lesson-body{padding:17px 14px 8px;max-width:430px;margin:0 auto;}
+  .intro-word{font-size:40px;font-weight:800;line-height:1.1;overflow-wrap:break-word;color:var(--ink);text-align:center;}
+  .intro-trans{font-size:18px;font-weight:700;line-height:1.45;margin-top:12px;text-align:center;color:var(--ink);}
+  .intro-trans .bn{font-size:18px;}
+  .syl-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center;}
+  .syl-pill{background:#fff;color:var(--ink);font-weight:600;font-size:14px;border-radius:4px;padding:6px 12px;
+    border:1px solid var(--session-bg);box-shadow:0 1px 3px rgba(41,55,73,.10);}
+  .ex-box{background:#fff;border:none;border-radius:15px;padding:14px 16px;margin-top:16px;text-align:left;
+    box-shadow:0 2px 8px rgba(41,55,73,.08);}
   .ex-box p{font-size:15px;line-height:1.55;color:var(--ink);margin:6px 0 0;}
-  .ex-attr{font-size:13px;font-weight:800;color:var(--muted);margin-top:10px;}
+  .ex-attr{font-size:13px;font-weight:700;color:var(--muted);margin-top:10px;}
   .intro-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
-  .intro-actions .btn{flex:1;min-width:140px;}
+  .intro-actions .btn{flex:1;min-width:140px;min-height:48px;}
   .mem-link{display:flex;align-items:center;gap:8px;margin-top:18px;background:none;border:none;padding:6px 0;
     font-size:15px;font-weight:700;color:var(--ink2);}
-  .mem-editor{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;}
-  .mem-editor textarea{width:100%;min-height:64px;border:1px solid #DDD;border-radius:10px;padding:10px;font-family:inherit;
-    font-size:15px;resize:vertical;background:#FFFDF4;}
+  .mem-editor{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;}
+  .mem-editor textarea{width:100%;min-height:64px;border:1px solid var(--charcoal300);border-radius:4px;padding:10px;font-family:inherit;
+    font-size:15px;resize:vertical;background:var(--bg);}
   .speaker-top{position:absolute;top:14px;right:14px;}
-  .speaker-btn{width:52px;height:52px;background:#fff;border:2px solid #E3E3E3;border-radius:16px;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #D8D8D8;padding:0;}
-  .speaker-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #D8D8D8;}
-  .speaker-btn.playing{border-color:var(--green);background:var(--mint);}
-  .audio-tag{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;}
-  .quiz-prompt{font-size:26px;font-weight:900;line-height:1.3;overflow-wrap:break-word;}
+  .speaker-btn{width:64px;height:64px;background:var(--yellow);border:5px solid var(--yellow);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;padding:0;transition:transform .1s var(--ease),background .15s var(--ease);}
+  .speaker-btn:active{transform:scale(.9);background:var(--bg);}
+  .speaker-btn.playing{background:var(--green400);border-color:var(--green400);}
+  .audio-tag{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;text-align:center;}
+  .quiz-prompt{font-size:24px;font-weight:400;line-height:1.35;overflow-wrap:break-word;color:var(--ink);text-align:center;padding:0 14px;}
   .quiz-prompt .bn{font-size:24px;}
-  .quiz-hint{font-size:14px;color:var(--muted);font-weight:700;margin-top:6px;}
-  .mc-list{display:flex;flex-direction:column;gap:12px;margin-top:18px;}
-  .mc-opt{background:#fff;border:2px solid #E2E2E2;border-radius:16px;min-height:62px;padding:14px 16px;
-    font-size:19px;font-weight:800;color:var(--ink);text-align:left;box-shadow:0 3px 0 #DCDCDC;width:100%;overflow-wrap:break-word;}
-  .mc-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #DCDCDC;}
-  .mc-opt.correct{background:var(--mint);border-color:var(--green);}
-  .mc-opt.wrong{background:var(--pink);border-color:var(--red);}
-  .mc-opt.dim{background:#F1F1F1;color:#9AA5AD;}
+  .quiz-hint{font-size:14px;color:var(--muted);font-weight:600;margin-top:8px;text-align:center;}
+  .mc-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;padding:0 4px;}
+  .mc-opt{background:#fff;border:none;border-radius:2px;min-height:96px;padding:10px 8px;
+    font-size:18px;font-weight:600;color:var(--ink);text-align:center;box-shadow:0 2px 5px rgba(41,55,73,.20);
+    width:100%;overflow-wrap:break-word;transition:background .18s var(--ease),transform .075s var(--ease);}
+  .mc-opt:active{transform:scale(.97);}
+  .mc-opt.correct{background:var(--green400);color:#fff;}
+  .mc-opt.wrong{background:var(--red200);color:var(--ink);}
+  .mc-opt.dim{opacity:.45;}
   .mc-opt:disabled{cursor:default;}
-  .type-display{min-height:64px;background:#F3F1E6;border:3px solid transparent;border-radius:16px;
-    font-size:28px;font-weight:800;padding:12px 16px;margin-top:16px;letter-spacing:1px;overflow-wrap:break-word;}
-  .type-display.correct{background:var(--mint);border-color:var(--green);}
-  .type-display.wrong{background:var(--pink);border-color:var(--red);}
-  .type-display .caret{display:inline-block;width:2px;height:30px;background:#111;vertical-align:-6px;animation:blink 1s steps(1) infinite;}
+  .type-display{min-height:56px;background:transparent;border:none;border-bottom:1px solid var(--charcoal600);
+    font-size:22px;font-weight:600;color:var(--charcoal900);padding:10px 4px;margin:16px 14px 0;letter-spacing:1px;overflow-wrap:break-word;text-align:center;}
+  .type-display.correct{border-bottom:2px solid var(--green400);color:var(--green800);}
+  .type-display.wrong{border-bottom:2px solid var(--red400);color:var(--red600);}
+  .type-display .caret{display:inline-block;width:2px;height:26px;background:var(--ink);vertical-align:-4px;animation:blink 1s steps(1) infinite;}
   @keyframes blink{50%{opacity:0;}}
-  .tiles{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;}
-  .tile{width:52px;height:52px;background:#fff;border:2px solid #D8D8D8;border-radius:12px;font-size:22px;font-weight:800;
-    color:var(--ink);position:relative;box-shadow:0 3px 0 #D8D8D8;padding:0;}
-  .tile:active{transform:translateY(2px);box-shadow:0 1px 0 #D8D8D8;}
-  .tile.used{opacity:.28;box-shadow:none;}
-  .type-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;}
-  .hint-btn{background:#fff;border:2px solid #E3E3E3;border-radius:999px;box-shadow:0 3px 0 #D8D8D8;
-    font-weight:800;font-size:15px;padding:11px 18px;display:flex;align-items:center;gap:8px;color:var(--ink);}
-  .hint-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #D8D8D8;}
-  .idk-btn{background:none;border:none;color:var(--muted);font-weight:700;font-size:15px;text-decoration:underline;padding:8px 4px;}
-  .kb-input{width:100%;height:52px;border:2px solid #E3E3E3;border-radius:14px;padding:0 14px;font-size:20px;
-    font-family:inherit;font-weight:700;margin-top:14px;background:#fff;}
-  .listen-btn{width:100%;background:#fff;border:2px solid #E3E3E3;border-radius:20px;padding:22px 16px;margin-top:16px;
-    display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:800;box-shadow:0 3px 0 #D8D8D8;}
-  .listen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #D8D8D8;}
+  .tiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px;justify-content:center;padding:0 8px;}
+  .tile{min-width:48px;height:52px;padding:0 10px;background:var(--green200);border:none;border-radius:4px;
+    font-size:22px;font-weight:600;color:var(--ink);position:relative;transition:transform .075s var(--ease),opacity .15s var(--ease),background .15s var(--ease);}
+  #view-lesson.mode-review .tile{background:var(--blue200);}
+  .tile:active{transform:scale(.9);opacity:.8;}
+  .tile.used{background:var(--charcoal300);color:var(--charcoal600);opacity:.55;}
+  .type-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center;justify-content:center;}
+  .hint-btn{background:var(--yellow);border:none;border-radius:4px;font-weight:700;font-size:15px;
+    padding:12px 18px;display:flex;align-items:center;gap:8px;color:var(--ink);transition:transform .075s var(--ease);}
+  .hint-btn:active{transform:scale(.95);}
+  .idk-btn{background:none;border:none;color:var(--ink2);font-weight:700;font-size:15px;text-decoration:underline;padding:8px 4px;}
+  .kb-input{width:calc(100% - 28px);height:52px;border:1px solid var(--charcoal300);border-radius:4px;padding:0 14px;font-size:20px;
+    font-family:inherit;font-weight:600;margin:14px 14px 0;background:#fff;color:var(--ink);}
+  .listen-btn{width:100%;background:transparent;border:none;padding:18px 16px;margin-top:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:700;color:var(--ink);}
+  .listen-btn .speaker-btn{width:100px;height:100px;}
   .lesson-foot{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:4px;}
-  .plant-wrap{height:74px;display:flex;align-items:flex-end;justify-content:center;}
-  .plant-wrap svg{display:block;transition:transform .4s ease;}
+  .plant-wrap{height:80px;display:flex;align-items:flex-end;justify-content:center;}
+  .plant-wrap svg{display:block;transition:transform .3s var(--ease);}
+  .plant-wrap.grow svg{animation:flowergrow .45s var(--ease);}
+  @keyframes flowergrow{0%{transform:scale(1);}45%{transform:scale(1.25);}100%{transform:scale(1);}}
   .plant-label{font-size:12px;color:var(--muted);font-weight:700;}
   .feedback-bar{margin-top:16px;text-align:center;font-size:17px;font-weight:800;min-height:26px;}
-  .feedback-bar.good{color:var(--green-d);} .feedback-bar.bad{color:var(--red);}
-  .anim-in{animation:slidefade .28s ease-out;}
-  @keyframes slidefade{from{opacity:0;transform:translateX(22px);}to{opacity:1;transform:translateX(0);}}
-  .anim-pop{animation:pop .3s ease-out;}
+  .feedback-bar.good{color:var(--green600);} .feedback-bar.bad{color:var(--red600);}
+  .anim-in{animation:cardin .2s var(--ease);}
+  @keyframes cardin{from{opacity:0;transform:translateX(36px);}to{opacity:1;transform:translateX(0);}}
+  .anim-pop{animation:pop .3s var(--ease);}
 
-  /* ---------- end of lesson ---------- */
-  .end-screen{background:var(--yellow);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center;padding:28px 22px;}
-  .end-screen h1{font-size:38px;font-weight:900;line-height:1.15;margin:6px 0 10px;}
-  .end-stats{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:340px;margin-top:14px;}
-  .end-stats .row{display:flex;justify-content:space-between;padding:7px 2px;font-size:16px;font-weight:700;border-bottom:1px solid var(--line);}
+  /* ---------- end of session (off-white, header band) ---------- */
+  .end-screen{background:var(--bg);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:28px 16px;}
+  .end-screen h1{font-size:32px;font-weight:800;line-height:1.15;margin:6px 0 10px;color:var(--ink);}
+  .end-stats{background:#fff;border-radius:15px;padding:16px 18px;width:100%;max-width:360px;margin-top:14px;
+    box-shadow:0 2px 8px rgba(41,55,73,.10);}
+  .end-stats .row{display:flex;justify-content:space-between;padding:8px 2px;font-size:16px;font-weight:600;
+    color:var(--ink);border-bottom:1px solid var(--line);}
   .end-stats .row:last-child{border-bottom:none;}
-  .end-screen .btn{margin-top:22px;}
+  .end-screen .btn{margin-top:22px;min-width:76%;}
 
   /* ---------- my words / activities ---------- */
   .search-row{display:flex;gap:10px;margin:12px 0;}
-  .search-row input[type=text]{flex:1;min-width:0;height:48px;border:2px solid #E3E3E3;border-radius:999px;
-    padding:0 16px;font-size:16px;font-family:inherit;background:#fff;}
-  .search-row select{height:48px;border:2px solid #E3E3E3;border-radius:999px;padding:0 10px;font-size:14px;
-    font-family:inherit;background:#fff;max-width:150px;}
-  .word-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;
-    padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;}
-  .word-row b{font-size:16px;font-weight:800;}
-  .word-row .bn{font-size:14px;color:var(--ink2);margin-top:1px;}
+  .search-row input[type=text]{flex:1;min-width:0;height:48px;border:1px solid var(--charcoal300);border-radius:999px;
+    padding:0 16px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);}
+  .search-row select{height:48px;border:1px solid var(--charcoal300);border-radius:999px;padding:0 10px;font-size:14px;
+    font-family:inherit;background:#fff;max-width:150px;color:var(--ink);}
+  .word-row{display:flex;align-items:center;gap:12px;background:#fff;border:none;border-radius:4px;
+    padding:10px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;box-shadow:0 1px 4px rgba(41,55,73,.10);}
+  .word-row b{font-size:16px;font-weight:700;color:var(--ink);}
+  .word-row .bn{font-size:15px;color:var(--ink2);margin-top:1px;}
   .word-row .df{font-size:13px;color:var(--muted);margin-top:1px;}
   .word-row .st-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;}
-  .st-dot.new{background:#2FA84F;} .st-dot.learnt{background:#C9C9C9;} .st-dot.due{background:#D93025;} .st-dot.diff{background:#FFC800;}
-  .act-head{background:var(--yellow-pale);padding:20px 16px 14px;position:relative;}
-  .act-head .x-btn{position:absolute;top:14px;left:12px;background:none;border:none;font-size:24px;font-weight:800;padding:4px 8px;}
-  .act-head h1{font-size:28px;font-weight:900;margin:26px 0 10px;}
-  .pill-toggle{display:inline-flex;background:#fff;border:2px solid var(--yellow);border-radius:999px;overflow:hidden;}
-  .pill-toggle button{background:none;border:none;padding:9px 16px;font-weight:800;font-size:14px;color:var(--ink);}
-  .pill-toggle button.on{background:var(--yellow);}
+  .st-dot.new{background:var(--green400);} .st-dot.learnt{background:var(--yellow);}
+  .st-dot.due{background:#FFDD80;border:1px solid var(--yellow-d);} .st-dot.diff{background:var(--blue400);}
+  .act-head{background:rgba(209,201,232,.5);padding:20px 16px 16px;position:relative;border-radius:0 0 24px 24px;}
+  .act-head .x-btn{position:absolute;top:14px;left:12px;background:none;border:none;font-size:24px;font-weight:800;padding:4px 8px;color:var(--purple800);}
+  .act-head h1{font-size:28px;font-weight:800;margin:26px 0 12px;color:var(--purple800);}
+  .pill-toggle{display:inline-flex;background:#fff;border:2px solid var(--purple600);border-radius:999px;overflow:hidden;}
+  .pill-toggle button{background:none;border:none;padding:9px 16px;font-weight:700;font-size:14px;color:var(--purple800);}
+  .pill-toggle button.on{background:var(--purple600);color:#fff;}
   .act-sec{display:flex;align-items:center;gap:10px;margin:22px 16px 10px;}
-  .act-sec b{font-size:17px;font-weight:800;}
+  .act-sec b{font-size:17px;font-weight:800;color:var(--ink);}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 16px;}
-  .stat-card{border-radius:18px;padding:16px 14px;}
-  .stat-card.mint{background:var(--mint);} .stat-card.pink{background:#FCE4EC;}
-  .stat-card .num{font-size:30px;font-weight:900;}
-  .stat-card .lbl{font-size:14px;font-weight:700;margin-top:2px;}
-  .stat-card .delta{font-size:13px;font-weight:800;color:var(--green-d);margin-top:2px;}
+  .stat-card{border-radius:15px;padding:16px 14px;background:#fff;box-shadow:0 2px 8px rgba(41,55,73,.08);}
+  .stat-card.mint{background:rgba(128,208,187,.35);} .stat-card.pink{background:rgba(209,201,232,.45);}
+  .stat-card .num{font-size:32px;font-weight:800;color:var(--ink);}
+  .stat-card .lbl{font-size:14px;font-weight:600;margin-top:2px;color:var(--ink2);}
+  .stat-card .delta{font-size:13px;font-weight:800;color:var(--green600);margin-top:2px;}
   .foot-note{max-width:430px;margin:0 auto;padding:18px 16px 8px;text-align:center;}
   .loader{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;}
   .dots{display:flex;gap:12px;}
   .dots span{width:15px;height:15px;border-radius:50%;display:block;animation:mbounce 1s infinite ease-in-out;}
-  .dots span:nth-child(1){background:#111;animation-delay:0s;}
+  .dots span:nth-child(1){background:var(--ink);animation-delay:0s;}
   .dots span:nth-child(2){background:var(--yellow);animation-delay:.15s;}
-  .dots span:nth-child(3){background:#2FA84F;animation-delay:.3s;}
+  .dots span:nth-child(3){background:var(--green400);animation-delay:.3s;}
   @keyframes mbounce{0%,100%{transform:translateY(0);}40%{transform:translateY(-14px);}}
 </style>
 </head>
@@ -281,7 +316,7 @@
     <div class="foot-note">
       <p class="small">Based on WORD SMART 1 by Chandra_Shakhar (Memrise community course)<br>
       Unofficial study app — not affiliated with Memrise. Progress is saved on this device only.<br>
-      Reviews use the Memrise schedule: 4h → 12h → 24h → 6d → 12d → 48d → 96d → 6 months.</p>
+      Reviews use the Memrise schedule: 4h → 12h → 24h → 6d → 12d → 24d → 48d → 96d → 180d.</p>
     </div>
   </section>
 
@@ -454,12 +489,20 @@ const LEVELS = DATA.levels.map(function(L, i){ var s = 1; DATA.levels.slice(0, i
 /* correct review advances 4h > 12h > 24h > 6d > 12d > 48d > 96d >    */
 /* 6 months; any wrong answer resets to 4h. Binary correct/wrong only. */
 /* ------------------------------------------------------------------ */
-const INTERVALS_MS = [4*3600e3, 12*3600e3, 24*3600e3, 6*86400e3, 12*86400e3, 48*86400e3, 96*86400e3, 180*86400e3];
-const DAILY_NEW_CAP = 10, NEW_BATCH = 5, DIFFICULT_MAX = 20, REVIEW_SESSION_MAX = 10, MATURE_STAGE = 6;
+/* Ladder extracted from the official app: 9 rungs in days
+   0.1666 (~4h), 0.5, 1, 6, 12, 24, 48, 96, 180, with early-review tolerances. */
+const LADDER_DAYS = [0.1666, 0.5, 1, 6, 12, 24, 48, 96, 180];
+const LADDER_TOL_DAYS = [0.1, 0.3, 0.5, 1.0, 0, 0, 0, 0, 0];
+const INTERVALS_MS = LADDER_DAYS.map(function(d){ return d * 86400e3; });
+const NEW_BATCH = 5, REVIEW_SESSION_MAX = 10, DIFFICULT_SESSION_WORDS = 10, SPEED_SESSION_MAX = 100;
+const DAILY_GOAL_WORDS = 5; /* words/day goal options in the real app: 5 / 15 / 30 */
+const MATURE_STAGE = 6;
 const STORE_KEY = "ws1-progress-v2", LEGACY_KEY = "ws1-progress-v1";
 
 function defaultState(){
-  return {stage:0, next_due_at:null, correct_streak:0, attempts:0, correct:0,
+  return {stage:0, growth:0, interval_d:null, total_streak:0, starred:false,
+          not_difficult:false, last_seen_at:null,
+          next_due_at:null, correct_streak:0, attempts:0, correct:0,
           difficult:false, known:false, learnt:false, mem:"", diffCorrect:0};
 }
 function loadProgress(){
@@ -482,29 +525,92 @@ function loadProgress(){
 }
 function saveProgress(p){ if(p) P = p; try{ localStorage.setItem(STORE_KEY, JSON.stringify(P)); }catch(e){} }
 let P = loadProgress();
-function getState(n){ if(!P.words[n]) P.words[n] = defaultState(); return P.words[n]; }
+function getState(n){
+  if(!P.words[n]) P.words[n] = defaultState();
+  var st = P.words[n];
+  if(st.growth === undefined){
+    /* migrate pre-APK progress: learnt words are fully grown (growth 6);
+       old stage maps to the ladder rung with the same interval */
+    st.growth = st.learnt ? 6 : 0;
+    st.total_streak = st.correct_streak || 0;
+    st.starred = !!st.difficult; st.not_difficult = false; st.last_seen_at = null;
+    var rungByOldStage = [1,2,3,4,5,7,8,9,9];
+    var rung = rungByOldStage[Math.min(8, Math.max(0, st.stage || 0))];
+    st.interval_d = st.learnt ? LADDER_DAYS[rung - 1] : null;
+    st.stage = rung - 1;
+  }
+  return st;
+}
 function wordByN(n){ return WORDS[n - 1]; }
 function intervalForStage(stage){ return INTERVALS_MS[Math.min(Math.max(stage, 0), INTERVALS_MS.length - 1)]; }
 /* Binary SRS outcome. correct: stage + 1 (cap 8), due after new stage's interval.
    wrong: stage -> 0, due in 4h, auto-flag difficult. */
-function applyTestResult(st, correct, now){
+/* Real scheduler (extracted): growth 0-6 while learning; the ladder only
+   starts at growth 6. Correct = +1 rung (perfect record at rung 1 = +2),
+   correct-but-early (before due minus tolerance) = no reschedule,
+   NearlyCorrect = -1 rung but retry in ~4h, Incorrect = reset to rung 2 (12h).
+   Plus 0-10min random jitter on the due time. result: 'correct'|'nearly'|'incorrect'
+   (boolean true/false also accepted). */
+function rungOf(st){
+  if(!st.interval_d) return 0;
+  var r = 1;
+  for(var i = 0; i < LADDER_DAYS.length; i++){ if(st.interval_d >= LADDER_DAYS[i] - 1e-9) r = i + 1; }
+  return r;
+}
+function scheduleRung(st, rung, now, dueInDays){
+  rung = Math.min(9, Math.max(1, rung));
+  st.interval_d = LADDER_DAYS[rung - 1];
+  st.stage = rung - 1;
+  var days = (dueInDays != null ? dueInDays : st.interval_d) + Math.random() * 0.007;
+  st.next_due_at = now + days * 86400e3;
+}
+function applyTestResult(st, result, now){
   now = now || Date.now();
+  if(result === true) result = 'correct';
+  if(result === false) result = 'incorrect';
+  var streakBefore = st.correct_streak || 0;
+  var growthBefore = st.growth || 0;
   st.attempts = (st.attempts || 0) + 1;
-  if(correct){
+  st.last_seen_at = now;
+  if(result === 'correct'){
     st.correct = (st.correct || 0) + 1;
-    st.stage = Math.min(8, st.stage + 1);
-    st.correct_streak = (st.correct_streak || 0) + 1;
-    st.next_due_at = now + intervalForStage(st.stage);
-  }else{
-    st.stage = 0; st.correct_streak = 0; st.difficult = true;
-    st.next_due_at = now + INTERVALS_MS[0];
+    st.correct_streak = streakBefore + 1;
+    st.total_streak = (st.total_streak || 0) > 0 ? st.total_streak + 1 : 1;
+    if(st.growth < 6){
+      /* perfect-record jump to fully grown (Moderate threshold: growth >= 3) */
+      if(st.attempts === st.correct && st.growth >= 3) st.growth = 6;
+      else st.growth = Math.min(6, st.growth + 1);
+    }
+  } else {
+    st.correct_streak = 0;
+    st.total_streak = (st.total_streak || 0) < 0 ? st.total_streak - 1 : -1;
+  }
+  st.learnt = st.growth >= 6;
+  st.newlyGrown = growthBefore < 6 && st.growth >= 6;
+  if(st.growth >= 6){
+    var rung = rungOf(st);
+    if(rung === 0){
+      scheduleRung(st, 1, now);
+    } else if(result === 'correct'){
+      var tolMs = LADDER_TOL_DAYS[rung - 1] * 86400e3;
+      var early = st.next_due_at != null && now < st.next_due_at - tolMs;
+      if(!early){
+        var up = (rung === 1 && st.attempts === st.correct && st.attempts > 0) ? 2 : 1;
+        scheduleRung(st, rung + up, now);
+      }
+    } else if(result === 'nearly'){
+      scheduleRung(st, streakBefore > 0 ? rung - 1 : rung, now, LADDER_DAYS[0]);
+    } else {
+      scheduleRung(st, 2, now);
+    }
+  } else {
+    st.interval_d = null; st.next_due_at = null;
   }
   return st;
 }
 function completePlanting(st, now){
-  now = now || Date.now();
-  st.learnt = true; st.stage = 0; st.correct_streak = 0;
-  st.next_due_at = now + INTERVALS_MS[0];
+  /* kept for compatibility: a word is learnt when growth reaches 6 */
+  st.learnt = (st.growth || 0) >= 6;
   return st;
 }
 function todayStr(){
@@ -512,12 +618,12 @@ function todayStr(){
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 }
 function resetDailyIfNeeded(){ const t = todayStr(); if(P.plantedDate !== t){ P.plantedDate = t; P.plantedToday = 0; saveProgress(); } }
-function plantedRemaining(){ resetDailyIfNeeded(); return Math.max(0, DAILY_NEW_CAP - (P.plantedToday || 0)); }
+function plantedRemaining(){ resetDailyIfNeeded(); return Math.max(0, DAILY_GOAL_WORDS - (P.plantedToday || 0)); }
 function levelOf(n){ for(const L of LEVELS){ if(n >= L.range[0] && n <= L.range[1]) return L.level; } return 0; }
 function levelWords(level){ return WORDS.filter(function(w){ return levelOf(w.n) === level; }); }
 function isDue(n){
   const st = getState(n);
-  if(!st.learnt || st.known) return false;
+  if(st.known || (st.growth || 0) < 6) return false;
   if(st.next_due_at == null) return true;
   return Date.now() >= st.next_due_at;
 }
@@ -544,10 +650,9 @@ function fmtDue(ms){
 }
 function stageLabel(st){
   if(st.known) return "Known";
-  if(!st.learnt) return "Seed — not planted yet";
-  if(st.stage >= 6) return "Mature (stage " + st.stage + "/8)";
-  if(st.stage >= 3) return "In the garden (stage " + st.stage + "/8)";
-  return "Sprouting (stage " + st.stage + "/8)";
+  var g = st.growth || 0;
+  if(g < 6) return g === 0 ? "Seed — not planted yet" : "Growing (growth " + g + "/6)";
+  return "Fully grown · review rung " + rungOf(st) + "/9";
 }
 /* Simple syllable split: a new chunk starts at each vowel group after the first letters. */
 function syllables(word){
@@ -611,13 +716,30 @@ function tone(freq, t0, dur, type, vol, slideTo){
   o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.05);
 }
 function sfx(name){
+  /* Sound set recreated with Web Audio synthesis, matched to the measured
+     character of the original app's effects (duration + pitch contour):
+     tap = short low thock; correct = quick rising arpeggio (flower in Learn,
+     lower reviewing arpeggio in Review); wrong = descending low buzz;
+     heart/fail = two descending low notes; bloom = sustained high shimmer;
+     complete = ascending sparkle; pop = short high blip. */
   if(!SFX_ON) return;
   try{
-    if(name === 'tap'){ tone(620, 0, 0.05, 'triangle', 0.05); }
-    else if(name === 'correct'){ tone(659.25, 0, 0.14, 'sine', 0.2); tone(987.77, 0.09, 0.24, 'sine', 0.2); }
-    else if(name === 'wrong'){ tone(196, 0, 0.3, 'sawtooth', 0.09, 130); }
-    else if(name === 'heart'){ tone(392, 0, 0.16, 'triangle', 0.16, 262); tone(262, 0.14, 0.26, 'triangle', 0.16, 196); }
-    else if(name === 'complete'){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, i * 0.11, 0.32, 'sine', 0.2); }); }
+    if(name === 'tap'){ tone(95, 0, 0.08, 'sine', 0.12, 60); }
+    else if(name === 'pop'){ tone(880, 0, 0.07, 'sine', 0.14, 660); }
+    else if(name === 'correct'){
+      if(typeof S !== 'undefined' && S && S.mode && S.mode !== 'learn'){
+        tone(370, 0, 0.1, 'sine', 0.16); tone(587, 0.05, 0.1, 'sine', 0.16); tone(880, 0.1, 0.16, 'sine', 0.16);
+      } else {
+        tone(740, 0, 0.1, 'sine', 0.14); tone(932, 0.05, 0.1, 'sine', 0.14); tone(1245, 0.1, 0.18, 'sine', 0.14);
+      }
+    }
+    else if(name === 'wrong'){ tone(247, 0, 0.2, 'sawtooth', 0.07, 196); tone(196, 0.16, 0.3, 'sawtooth', 0.07, 175); tone(98, 0, 0.42, 'sine', 0.1, 87); }
+    else if(name === 'heart'){ tone(156, 0, 0.2, 'triangle', 0.18, 147); tone(123, 0.18, 0.28, 'triangle', 0.18, 110); }
+    else if(name === 'bloom'){ tone(1397, 0, 0.6, 'sine', 0.1); tone(2093, 0.08, 0.5, 'sine', 0.05); }
+    else if(name === 'complete'){
+      tone(1047, 0, 0.35, 'sine', 0.12); tone(1319, 0.12, 0.35, 'sine', 0.12);
+      tone(1568, 0.24, 0.5, 'sine', 0.12); tone(2093, 0.36, 0.9, 'sine', 0.1);
+    }
   }catch(e){}
 }
 function haptic(kind){
@@ -634,7 +756,7 @@ function haptic(kind){
   try{
     if(navigator.vibrate){
       if(kind === 'success') navigator.vibrate([12, 40, 18]);
-      else if(kind === 'error') navigator.vibrate([30, 40, 30]);
+      else if(kind === 'error') navigator.vibrate(250);
       else if(kind === 'medium') navigator.vibrate(18);
       else navigator.vibrate(8);
     }
@@ -666,18 +788,48 @@ document.addEventListener('click', function(ev){
 
 
 /* --- points: correct answers earn 45–79 by speed; wrong earns 0 --- */
-function pointsFor(elapsedMs){
-  const s = Math.max(0, Math.floor(elapsedMs / 1000));
-  return Math.max(45, 79 - s);
+/* Points allocator (extracted): base 45 (MC/ReverseMC/AudioMC/Typing),
+   150 Pronunciation, NearlyCorrect 15, Incorrect 0. No speed bonus except
+   Speed Review: 15 + 7*max(0, 5-seconds). Session-streak bonuses at
+   3/5/10/15/25/50 (map by session type). Word-streak multiplier
+   1.2^min(streak,10) from streak >= 2. Total capped at 150. */
+const STREAK_POINTS = {
+  learn:     {3:15, 5:30, 10:60, 15:100, 25:150, 50:200},
+  review:    {3:10, 5:15, 10:30, 15:60, 25:90, 50:120},
+  speed:     {3:5, 5:10, 10:15, 15:30, 25:40, 50:60}
+};
+function allocatePoints(step, result, elapsedMs, sessionStreak, wordStreakBefore){
+  if(result === 'incorrect') return 0;
+  if(result === 'nearly') return 15;
+  var base;
+  if(S && S.mode === 'speed'){
+    var secs = Math.floor((elapsedMs || 0) / 1000);
+    base = 15 + 7 * Math.max(0, 5 - secs);
+  } else if(step.kind === 'pron'){
+    base = 150;
+  } else {
+    base = 45;
+  }
+  var map = !S ? STREAK_POINTS.review
+    : S.mode === 'speed' ? STREAK_POINTS.speed
+    : (S.mode === 'learn' || S.mode === 'difficult' || S.mode === 'pron') ? STREAK_POINTS.learn
+    : STREAK_POINTS.review;
+  var streakPts = map[sessionStreak] || 0;
+  var extra = 0;
+  if(wordStreakBefore >= 2){
+    extra = Math.floor((base + streakPts) * (Math.pow(1.2, Math.min(wordStreakBefore, 10)) - 1));
+  }
+  return Math.min(150, base + streakPts + extra);
 }
+function pointsFor(elapsedMs){ return 45; } /* legacy export */
 
 /* --- inline SVG icons (drawn here, not copied assets) --- */
 const SVG = {
   can: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h9v3a5 5 0 0 1-5 5H7a3 3 0 0 1-3-3v-5z" fill="#7CC7C0"/><path d="M13 11l5-3M18 8l2-2M6 10V6"/><path d="M9 18v2M12 18v2"/></svg>',
   canWhite: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h9v3a5 5 0 0 1-5 5H7a3 3 0 0 1-3-3v-5z"/><path d="M13 11l5-3M18 8l2-2M6 10V6"/></svg>',
   kbd: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" stroke-linecap="round"/></svg>',
-  flower: '<svg width="58" height="58" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FF9F1C"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FF9F1C" transform="rotate(60 32 20)"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FF9F1C" transform="rotate(120 32 20)"/><circle cx="32" cy="20" r="6" fill="#FFD166"/><path d="M32 30v12" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/><path d="M22 46h20l-3 12H25l-3-12z" fill="#8D5A2B"/></svg>',
-  flowerPink: '<svg width="40" height="40" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1" transform="rotate(60 32 20)"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1" transform="rotate(120 32 20)"/><circle cx="32" cy="20" r="6" fill="#FFD166"/><path d="M32 30v12" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/><path d="M22 46h20l-3 12H25l-3-12z" fill="#8D5A2B"/></svg>',
+  flower: '<svg width="58" height="58" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FFBB00"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FFBB00" transform="rotate(60 32 20)"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#FFBB00" transform="rotate(120 32 20)"/><circle cx="32" cy="20" r="6" fill="#FFBB00"/><path d="M32 30v12" stroke="#00A57A" stroke-width="3" stroke-linecap="round"/><path d="M22 46h20l-3 12H25l-3-12z" fill="#8D5A2B"/></svg>',
+  flowerPink: '<svg width="40" height="40" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1" transform="rotate(60 32 20)"/><ellipse cx="32" cy="20" rx="7" ry="10" fill="#F48FB1" transform="rotate(120 32 20)"/><circle cx="32" cy="20" r="6" fill="#FFBB00"/><path d="M32 30v12" stroke="#00A57A" stroke-width="3" stroke-linecap="round"/><path d="M22 46h20l-3 12H25l-3-12z" fill="#8D5A2B"/></svg>',
   bolt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#FFC800" stroke="#B8860B" stroke-width="1"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
   rocket: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F3A5F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2 4 6 4 9l3 3-4 1c-1 3-2 5-3 7-1-2-2-4-3-7l-4-1 3-3c0-3 1-7 4-9z"/><circle cx="12" cy="10" r="2"/></svg>',
   speaker: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#22303C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#22303C"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
@@ -720,32 +872,32 @@ function plantSVG(stage){
     return '<svg width="46" height="60" viewBox="0 0 46 60"><ellipse cx="23" cy="50" rx="9" ry="6" fill="#8D5A2B"/><ellipse cx="23" cy="47" rx="6" ry="4" fill="#A9713F"/></svg>';
   }
   if(stage === 1){
-    stem = '<path d="M23 50 V30" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M23 38 C23 30 18 27 12 27 C12 34 17 38 23 38z" fill="#4CAF50"/>' +
-      '<path d="M23 34 C23 27 28 24 34 24 C34 31 29 34 23 34z" fill="#66BB6A"/>';
+    stem = '<path d="M23 50 V30" stroke="#00A57A" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M23 38 C23 30 18 27 12 27 C12 34 17 38 23 38z" fill="#00B081"/>' +
+      '<path d="M23 34 C23 27 28 24 34 24 C34 31 29 34 23 34z" fill="#80D0BB"/>';
   } else if(stage === 2){
-    stem = '<path d="M23 50 V22" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M23 40 C23 30 16 26 8 26 C8 35 15 40 23 40z" fill="#4CAF50"/>' +
-      '<path d="M23 34 C23 25 30 21 38 21 C38 30 31 34 23 34z" fill="#66BB6A"/>' +
-      '<circle cx="23" cy="18" r="6" fill="#FFD166"/>';
+    stem = '<path d="M23 50 V22" stroke="#00A57A" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M23 40 C23 30 16 26 8 26 C8 35 15 40 23 40z" fill="#00B081"/>' +
+      '<path d="M23 34 C23 25 30 21 38 21 C38 30 31 34 23 34z" fill="#80D0BB"/>' +
+      '<circle cx="23" cy="18" r="6" fill="#FFBB00"/>';
   } else {
-    stem = '<path d="M23 50 V24" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M23 42 C23 33 16 29 9 29 C9 37 16 42 23 42z" fill="#4CAF50"/>' +
-      '<path d="M23 36 C23 28 30 24 37 24 C37 32 30 36 23 36z" fill="#66BB6A"/>';
-    bloom = '<ellipse cx="23" cy="15" rx="6" ry="9" fill="#FF9F1C"/><ellipse cx="23" cy="15" rx="6" ry="9" fill="#FF9F1C" transform="rotate(60 23 15)"/><ellipse cx="23" cy="15" rx="6" ry="9" fill="#FF9F1C" transform="rotate(120 23 15)"/><circle cx="23" cy="15" r="5" fill="#FFD166"/>';
+    stem = '<path d="M23 50 V24" stroke="#00A57A" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M23 42 C23 33 16 29 9 29 C9 37 16 42 23 42z" fill="#00B081"/>' +
+      '<path d="M23 36 C23 28 30 24 37 24 C37 32 30 36 23 36z" fill="#80D0BB"/>';
+    bloom = '<ellipse cx="23" cy="15" rx="6" ry="9" fill="#FFBB00"/><ellipse cx="23" cy="15" rx="6" ry="9" fill="#FFBB00" transform="rotate(60 23 15)"/><ellipse cx="23" cy="15" rx="6" ry="9" fill="#FFBB00" transform="rotate(120 23 15)"/><circle cx="23" cy="15" r="5" fill="#FFBB00"/>';
   }
   return '<svg width="46" height="60" viewBox="0 0 46 60">' + stem + bloom +
     '<path d="M14 50 h18 l-2.5 9 h-13 l-2.5-9z" fill="#8D5A2B"/></svg>';
 }
 function flowerSVG(state){
   /* state: 'new' | 'learnt' | 'due' | 'known' — flower in a pot, coloured by state */
-  var petal = state === 'new' ? '#2FA84F' : state === 'due' ? '#C98A2B' : state === 'known' ? '#C9C9C9' : '#FF9F1C';
-  var centre = state === 'known' ? '#9AA5AD' : '#FFD166';
+  var petal = state === 'new' ? '#80D0BB' : state === 'due' ? '#FFDD80' : state === 'known' ? '#D9DEE8' : '#FFBB00';
+  var centre = state === 'known' ? '#A8AEBA' : '#174037';
   return '<svg width="40" height="40" viewBox="0 0 64 64"><ellipse cx="32" cy="20" rx="7" ry="10" fill="' + petal + '"/>' +
     '<ellipse cx="32" cy="20" rx="7" ry="10" fill="' + petal + '" transform="rotate(60 32 20)"/>' +
     '<ellipse cx="32" cy="20" rx="7" ry="10" fill="' + petal + '" transform="rotate(120 32 20)"/>' +
     '<circle cx="32" cy="20" r="6" fill="' + centre + '"/>' +
-    '<path d="M32 30v12" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M32 30v12" stroke="#00A57A" stroke-width="3" stroke-linecap="round"/>' +
     '<path d="M22 46h20l-3 12H25l-3-12z" fill="#8D5A2B"/></svg>';
 }
 
@@ -780,8 +932,20 @@ function deltaActivity(kind, days){
 
 /* ---------- counts ---------- */
 function learntCount(){ var c = 0; for(var i = 0; i < WORDS.length; i++){ if(getState(WORDS[i].n).learnt) c++; } return c; }
+/* Difficult rule (extracted): starred, or totalStreak < 3 and correct-rate
+   below 75% (attempts < 6) / 92% (attempts >= 6); attempts == 1 exempt.
+   Clears when totalStreak >= 3 or the rate recovers, or manually un-marked. */
+function isDifficultWord(st){
+  if(st.known || st.not_difficult) return false;
+  if(st.starred) return true;
+  var att = st.attempts || 0;
+  if(att <= 1) return false;
+  if((st.total_streak || 0) >= 3) return false;
+  var rate = (st.correct || 0) / att;
+  return att < 6 ? rate < 0.75 : rate < 0.92;
+}
 function difficultWords(){
-  return WORDS.filter(function(w){ var st = getState(w.n); return st.difficult && !st.known; });
+  return WORDS.filter(function(w){ return isDifficultWord(getState(w.n)); });
 }
 function levelStats(level){
   var ws = levelWords(level), learnt = 0, due = 0;
@@ -792,24 +956,28 @@ function levelStats(level){
 /* ---------- session queues (DOM-free; used by the simulation too) ---------- */
 /* Planting: intro, then the 6-step flower sequence per word (study §2.2):
    MC native->target, MC target->native, typing native->target, repeat all three. */
-function buildLearnSteps(batch){
-  /* Planting: introduce each word and test it once right away, then jumble
-     every remaining test across the batch so the student cannot predict
-     which word comes next and must actually recall it. */
-  var steps = [];
-  var queues = batch.map(function(w){
-    steps.push({kind:'intro', n:w.n, plant:true});
-    steps.push({kind:'mc', n:w.n, dir:'bn2en', plant:true});
-    return [
-      {kind:'mc', n:w.n, dir:'en2bn', plant:true},
-      {kind:'type', n:w.n, plant:true},
-      {kind:'mc', n:w.n, dir:'bn2en', plant:true},
-      {kind:'mc', n:w.n, dir:'en2bn', plant:true},
-      {kind:'type', n:w.n, plant:true}
-    ];
-  });
-  /* deal the remaining tests out in shuffled rounds: every word appears
-     once per round, so no word is ever tested twice in a row */
+/* Test type by growth level (classic learn builder, extracted):
+   g0 MC, g1 ReverseMC, g2 Tapping/ReverseMC/MC, g3 MC/Tapping/ReverseMC,
+   g4 ReverseMC, g5 Typing/Tapping/ReverseMC/MC.
+   MC = prompt Bangla, choose English. ReverseMC = prompt English, choose Bangla.
+   Our tile-typing stands in for Tapping and Typing. */
+function learnTestStep(w, growth, idx){
+  var g = Math.min(5, growth);
+  if(g === 0) return {kind:'mc', n:w.n, dir:'bn2en', plant:true};
+  if(g === 1) return {kind:'mc', n:w.n, dir:'en2bn', plant:true};
+  if(g === 2) return [{kind:'type', n:w.n, plant:true},
+                      {kind:'mc', n:w.n, dir:'en2bn', plant:true},
+                      {kind:'mc', n:w.n, dir:'bn2en', plant:true}][idx % 3];
+  if(g === 3) return [{kind:'mc', n:w.n, dir:'bn2en', plant:true},
+                      {kind:'type', n:w.n, plant:true},
+                      {kind:'mc', n:w.n, dir:'en2bn', plant:true}][idx % 3];
+  if(g === 4) return {kind:'mc', n:w.n, dir:'en2bn', plant:true};
+  return [{kind:'type', n:w.n, plant:true},
+          {kind:'mc', n:w.n, dir:'en2bn', plant:true},
+          {kind:'mc', n:w.n, dir:'bn2en', plant:true}][idx % 3];
+}
+function interleaveQueues(queues, steps){
+  /* shuffled rounds: no word tested twice in a row (jumbling) */
   var lastN = steps.length ? steps[steps.length - 1].n : -1;
   while(queues.some(function(q){ return q.length; })){
     var round = shuffle(queues.filter(function(q){ return q.length; }));
@@ -824,22 +992,60 @@ function buildLearnSteps(batch){
   }
   return steps;
 }
-/* Review: one test per due word; typing from stage >= 3, MC before that (study §2.3). */
-function buildReviewSteps(words){
-  return shuffle(words.slice()).map(function(w){
+function buildLearnSteps(batch){
+  /* Real learn session: presentation for words never seen or not seen for
+     over 2 days, then up to 3 tests per word (growth+1..growth+3),
+     interleaved and jumbled. A new word normally takes two sessions to
+     reach growth 6 unless the perfect-record jump fires. */
+  var steps = [], queues = [], now = Date.now();
+  batch.forEach(function(w){
     var st = getState(w.n);
-    if(st.stage >= 3) return {kind:'type', n:w.n};
-    return {kind:'mc', n:w.n, dir: Math.random() < 0.5 ? 'bn2en' : 'en2bn'};
+    var g = st.growth || 0;
+    if(!st.last_seen_at || now - st.last_seen_at > 172800e3){
+      steps.push({kind:'intro', n:w.n, plant:true});
+    }
+    var tests = Math.min(3, 6 - g);
+    var q = [];
+    for(var t = 0; t < tests; t++) q.push(learnTestStep(w, g + t, 0));
+    queues.push(q);
+  });
+  return interleaveQueues(queues, steps);
+}
+/* Review: one test per due word, type by rotation counter (extracted):
+   count%4==0 ReverseMC, count%4==2 AudioMC, odd Tapping/Typing/MC.
+   Word order stays jumbled. */
+function buildReviewSteps(words){
+  return shuffle(words.slice()).map(function(w, count){
+    if(count % 4 === 0) return {kind:'mc', n:w.n, dir:'en2bn'};
+    if(count % 4 === 2) return {kind:'listen', n:w.n};
+    if(count % 2 === 1 && (count >> 1) % 2 === 0) return {kind:'type', n:w.n};
+    return {kind:'mc', n:w.n, dir:'bn2en'};
   });
 }
-function buildSpeedSteps(words){ return shuffle(words.slice()).map(function(w){ return {kind:'mc', n:w.n, dir: Math.random() < 0.5 ? 'bn2en' : 'en2bn'}; }); }
+/* Difficult: presentation for every word, then 3 tests per word interleaved,
+   alternating Tapping/Typing/MC with ReverseMC. */
+function buildDifficultSteps(words){
+  var steps = [], queues = [];
+  words.forEach(function(w){
+    steps.push({kind:'intro', n:w.n});
+    queues.push([
+      {kind:'type', n:w.n},
+      {kind:'mc', n:w.n, dir:'en2bn'},
+      {kind:'mc', n:w.n, dir:'bn2en'}
+    ]);
+  });
+  return interleaveQueues(queues, steps);
+}
+/* Speed review: MultipleChoice only (prompt Bangla, choose English). */
+function buildSpeedSteps(words){
+  return shuffle(words.slice()).map(function(w){ return {kind:'mc', n:w.n, dir:'bn2en'}; });
+}
 function buildPronSteps(words){ return shuffle(words.slice()).map(function(w){ return {kind:'pron', n:w.n}; }); }
 
-/* Pick a batch of new words for a Learn session (daily cap 10, batch max 5). */
 function pickLearnBatch(level){
-  var remaining = plantedRemaining();
-  var pool = level ? newWordsForLevel(level) : WORDS.filter(function(w){ var st = getState(w.n); return !st.learnt && !st.known; });
-  return shuffle(pool.slice()).slice(0, Math.min(NEW_BATCH, remaining, pool.length));
+  var pool = level ? newWordsForLevel(level)
+    : WORDS.filter(function(w){ var st = getState(w.n); return !st.learnt && !st.known; });
+  return shuffle(pool.slice()).slice(0, Math.min(NEW_BATCH, pool.length));
 }
 function nextLevelWithNew(){
   for(var i = 0; i < LEVELS.length; i++){ if(newWordsForLevel(LEVELS[i].level).length) return LEVELS[i]; }
@@ -849,25 +1055,26 @@ function nextLevelWithNew(){
 /* ---------- grading (binary; hint-assisted correct counts as a miss for scheduling) ---------- */
 function gradeStepResult(step, correct, usedHint, elapsedMs){
   var st = getState(step.n);
-  var schedCorrect = correct && !usedHint;
-  var points = correct ? pointsFor(elapsedMs || 0) : 0;
-  if(step.plant){
-    /* planting steps do not move the ladder yet; completion does (see finishPlanting) */
-    return {schedCorrect: schedCorrect, points: points, stageBefore: st.stage};
+  /* hint-assisted correct counts as NearlyCorrect (15 pts, rung -1, retry ~4h) */
+  var result = !correct ? 'incorrect' : usedHint ? 'nearly' : 'correct';
+  var wordStreakBefore = st.correct_streak || 0;
+  if(S){
+    S.streak = result === 'correct' ? (S.streak || 0) + 1 : 0;
   }
-  applyTestResult(st, schedCorrect);
-  if(schedCorrect && st.difficult){
-    st.diffCorrect = (st.diffCorrect || 0) + 1;
-    if(st.diffCorrect >= 2){ st.difficult = false; st.diffCorrect = 0; }
+  var points = allocatePoints(step, result, elapsedMs || 0, S ? S.streak : 0, wordStreakBefore);
+  applyTestResult(st, result);
+  if(st.newlyGrown){
+    logActivity('learned', 1);
+    resetDailyIfNeeded();
+    P.plantedToday = (P.plantedToday || 0) + 1;
+    if(S) S.newlyGrown = (S.newlyGrown || 0) + 1;
   }
-  if(!schedCorrect) st.diffCorrect = 0;
   saveProgress();
-  return {schedCorrect: schedCorrect, points: points, stageBefore: st.stage};
+  return {schedCorrect: result === 'correct', result: result, points: points,
+          stageBefore: st.stage, newlyGrown: !!st.newlyGrown};
 }
 function finishPlanting(batch){
-  var now = Date.now();
-  batch.forEach(function(w){ completePlanting(getState(w.n), now); logActivity('learned', 1); });
-  P.plantedToday = (P.plantedToday || 0) + batch.length;
+  /* growth is applied per answer now; nothing to complete here */
   saveProgress();
 }
 
@@ -927,17 +1134,17 @@ function startSession(mode, opts){
     S = {mode:'review', title:title, steps:buildReviewSteps(words), idx:0, correct:0, wrong:0, points:0,
          startedAt:Date.now(), batch:words, stepStart:0, usedHint:false, timerId:null, requeued:{}, heard:new Set()};
   } else if(mode === 'speed'){
-    words = (opts.words || dueWords()).slice(0, 20);
-    if(!words.length) words = shuffle(WORDS.filter(function(w){ return getState(w.n).learnt && !getState(w.n).known; })).slice(0, 20);
+    words = (opts.words || dueWords()).slice(0, SPEED_SESSION_MAX);
+    if(!words.length) words = shuffle(WORDS.filter(function(w){ return getState(w.n).learnt && !getState(w.n).known; })).slice(0, SPEED_SESSION_MAX);
     if(!words.length){ alert('Learn some words first, then try Speed review.'); return; }
     title = 'Speed review';
     S = {mode:'speed', title:title, steps:buildSpeedSteps(words), idx:0, correct:0, wrong:0, points:0,
          startedAt:Date.now(), batch:words, stepStart:0, usedHint:false, timerId:null, requeued:{}, heard:new Set(), hearts:3};
   } else if(mode === 'difficult'){
-    words = (opts.words || difficultWords()).slice(0, DIFFICULT_MAX);
+    words = (opts.words || difficultWords()).slice(0, DIFFICULT_SESSION_WORDS);
     if(!words.length){ alert('No difficult words right now — well done!'); return; }
     title = 'Difficult words';
-    S = {mode:'difficult', title:title, steps:buildReviewSteps(words), idx:0, correct:0, wrong:0, points:0,
+    S = {mode:'difficult', title:title, steps:buildDifficultSteps(words), idx:0, correct:0, wrong:0, points:0,
          startedAt:Date.now(), batch:words, stepStart:0, usedHint:false, timerId:null, requeued:{}, heard:new Set()};
   } else if(mode === 'pron'){
     words = (opts.words || dueWords()).slice(0, 10);
@@ -952,6 +1159,7 @@ function startSession(mode, opts){
     S = {mode:'review', title:title, steps:buildReviewSteps(words), idx:0, correct:0, wrong:0, points:0,
          startedAt:Date.now(), batch:words, stepStart:0, usedHint:false, timerId:null, requeued:{}, heard:new Set(), single:true};
   }
+  if(S){ S.streak = 0; S.newlyGrown = 0; }
   hideTabbar(true);
   showView('lesson');
   showLoader(true);
@@ -962,6 +1170,8 @@ function startSession(mode, opts){
   }, 450);
 }
 function updateLessonChrome(){
+  var lv = $('view-lesson');
+  if(lv) lv.classList.toggle('mode-review', S.mode !== 'learn');
   var total = Math.max(1, S.steps.length);
   $('lesson-bar').style.width = Math.min(100, Math.round(S.idx / total * 100)) + '%';
   $('lesson-score').textContent = S.points;
@@ -982,12 +1192,19 @@ function renderPlant(){
   $('plant-label').textContent = ['Your word is a seed — answer to grow it','It sprouted! Keep going','Growing nicely — almost a flower','In full bloom!'][stage];
 }
 function stopTimer(){ if(S && S.timerId){ clearInterval(S.timerId); S.timerId = null; } }
-function startSpeedTimer(onTimeout){
+function speedSecondsFor(step){
+  var w = wordByN(step.n);
+  var a = (w.en_word || '').length, b = (w.bangla || '').length;
+  if(a >= 30 && b >= 30) return 8.0;
+  if(a >= 20 && b >= 20) return 7.0;
+  return 6.0;
+}
+function startSpeedTimer(step, onTimeout){
   stopTimer();
-  var left = 6.0, bar = $('lesson-timer');
+  var total = speedSecondsFor(step), left = total, bar = $('lesson-timer');
   S.timerId = setInterval(function(){
     left -= 0.1;
-    if(bar) bar.style.width = Math.max(0, left / 6 * 100) + '%';
+    if(bar) bar.style.width = Math.max(0, left / total * 100) + '%';
     if(left <= 0){ stopTimer(); onTimeout(); }
   }, 100);
 }
@@ -1005,6 +1222,7 @@ function renderStep(){
   else if(step.kind === 'mc') renderMC(body, step);
   else if(step.kind === 'type') renderType(body, step);
   else if(step.kind === 'pron') renderPron(body, step);
+  else if(step.kind === 'listen') renderListen(body, step);
 }
 function playWordAudio(w, btn){
   var res = playAudio(w.n, w.en_word);
@@ -1057,7 +1275,7 @@ function renderIntro(body, step){
   $('intro-continue').onclick = function(){ S.idx++; renderStep(); };
   $('intro-known').onclick = function(){
     var st = getState(w.n);
-    st.known = true; st.learnt = true; saveProgress();
+    st.known = true; st.learnt = true; st.growth = 6; saveProgress();
     S.idx++; renderStep();
   };
   $('intro-mem-link').onclick = function(){
@@ -1093,6 +1311,9 @@ function onStepCorrect(step, elapsedMs){
     if(!S.loggedReviewed[step.n]){ S.loggedReviewed[step.n] = 1; logActivity('reviewed', 1); }
   }
   updateLessonChrome();
+  var pw = $('plant-wrap');
+  if(pw){ pw.classList.remove('grow'); void pw.offsetWidth; pw.classList.add('grow'); }
+  if(res.newlyGrown) setTimeout(function(){ sfx('bloom'); }, 180);
   return res;
 }
 function onStepWrong(step){
@@ -1131,7 +1352,7 @@ function renderMC(body, step){
     opts.map(function(o, i){ return '<button class="mc-opt" type="button" data-i="' + i + '">' + escapeHtml(o.text) + '</button>'; }).join('') +
     '</div><div style="text-align:center;margin-top:14px;"><button class="idk-btn" id="mc-idk" type="button">I don’t know</button></div></div>';
   var answered = false;
-  if(S.mode === 'speed') startSpeedTimer(function(){ if(!answered){ answered = true; speedLoseHeart(step); } });
+  if(S.mode === 'speed') startSpeedTimer(step, function(){ if(!answered){ answered = true; speedLoseHeart(step); } });
   $$('#mc-list .mc-opt', body).forEach(function(btn, i){
     btn.onclick = function(){
       if(answered) return; answered = true; stopTimer();
@@ -1258,6 +1479,38 @@ function renderType(body, step){
     if(e.key === 'Backspace' && !typed.length){ e.preventDefault(); }
   });
 }
+function renderListen(body, step){
+  /* Audio multiple choice: hear the word, choose the English word */
+  var w = wordByN(step.n);
+  var opts = mcOptions({kind:'mc', n:step.n, dir:'bn2en'});
+  body.innerHTML = '<div class="anim-in"><div class="quiz-hint">Listen and choose the word you hear</div>' +
+    '<button class="listen-btn" id="listen-play" type="button">' +
+    '<span class="speaker-btn">' + icon('speaker') + '</span><span>Tap to hear it again</span></button>' +
+    '<div class="mc-list" id="mc-list">' +
+    opts.map(function(o, i){ return '<button class="mc-opt" type="button" data-i="' + i + '">' + escapeHtml(o.text) + '</button>'; }).join('') +
+    '</div><div style="text-align:center;margin-top:14px;"><button class="idk-btn" id="mc-idk" type="button">I don\u2019t know</button></div></div>';
+  var answered = false;
+  $('listen-play').onclick = function(){ playWordAudio(w, null); };
+  setTimeout(function(){ if(!answered) playWordAudio(w, null); }, 350);
+  $$('#mc-list .mc-opt', body).forEach(function(btn, i){
+    btn.onclick = function(){
+      if(answered) return; answered = true;
+      var o = opts[i];
+      if(o.correct){
+        btn.classList.add('correct');
+        $$('#mc-list .mc-opt', body).forEach(function(b){ if(b !== btn) b.classList.add('dim'); b.disabled = true; });
+        var res = onStepCorrect(step, Date.now() - S.stepStart);
+        feedbackLine(body, true, 'Correct! +' + res.points + ' points');
+        setTimeout(function(){ S.idx++; renderStep(); }, 800);
+      } else {
+        btn.classList.add('wrong');
+        $$('#mc-list .mc-opt', body).forEach(function(b){ b.disabled = true; if(opts[+b.getAttribute('data-i')].correct) b.classList.add('correct'); });
+        setTimeout(function(){ onStepWrong(step); }, 650);
+      }
+    };
+  });
+  $('mc-idk').onclick = function(){ if(answered) return; answered = true; onStepWrong(step); };
+}
 function renderPron(body, step){
   var w = wordByN(step.n);
   body.innerHTML = '<div class="anim-in" style="text-align:center;padding-top:10px;">' +
@@ -1287,7 +1540,9 @@ function finishSession(){
   if(mode === 'learn') finishPlanting(batch);
   $('end-plant').innerHTML = plantSVG(3);
   $('end-sub').textContent = mode === 'learn'
-    ? 'You planted ' + batch.length + ' new word' + (batch.length === 1 ? '' : 's') + '.'
+    ? ((S.newlyGrown || 0) > 0
+        ? (S.newlyGrown) + ' word' + (S.newlyGrown === 1 ? '' : 's') + ' fully grown!'
+        : 'Your words are growing — one more session to fully grow them.')
     : 'You reviewed ' + batch.length + ' word' + (batch.length === 1 ? '' : 's') + '.';
   var rows = [
     ['Correct', S.correct],
@@ -1308,13 +1563,12 @@ function heroTarget(){
   if(due.length){
     return {kind:'Classic review', title:'Review <span class="hl-box">' + due.length + ' word' + (due.length === 1 ? '' : 's') + '</span>', sub: due.length + ' word' + (due.length === 1 ? '' : 's') + ' ready for review', mode:'review'};
   }
-  var rem = plantedRemaining();
-  if(rem > 0){
-    var L = nextLevelWithNew();
-    if(L){
-      var n = Math.min(NEW_BATCH, rem, newWordsForLevel(L.level).length);
-      return {kind:'Learn words', title:'Learn <span class="hl-box">' + n + ' new word' + (n === 1 ? '' : 's') + '</span>', sub:'From Level ' + L.level + ' · ' + L.level_name, mode:'learn', level:L.level};
-    }
+  var L = nextLevelWithNew();
+  if(L){
+    var n = Math.min(NEW_BATCH, newWordsForLevel(L.level).length);
+    resetDailyIfNeeded();
+    var goalSub = 'Daily goal: ' + Math.min(P.plantedToday || 0, DAILY_GOAL_WORDS) + '/' + DAILY_GOAL_WORDS + ' words · Level ' + L.level + ' · ' + L.level_name;
+    return {kind:'Learn words', title:'Learn <span class="hl-box">' + n + ' new word' + (n === 1 ? '' : 's') + '</span>', sub:goalSub, mode:'learn', level:L.level};
   }
   return {kind:'Review', title:'All caught <span class="hl-box">up!</span>', sub:'Nothing due right now', mode:'review'};
 }
@@ -1413,7 +1667,7 @@ function showLevel(level){
   var rows = levelWords(level).map(function(w){
     var s = getState(w.n);
     return '<button class="word-row" type="button" data-n="' + w.n + '">' +
-      '<span class="st-dot ' + (s.known ? 'known' : !s.learnt ? 'new' : isDue(w.n) ? 'due' : s.difficult ? 'diff' : 'learnt') + '"></span>' +
+      '<span class="st-dot ' + (s.known ? 'known' : !s.learnt ? 'new' : isDue(w.n) ? 'due' : isDifficultWord(s) ? 'diff' : 'learnt') + '"></span>' +
       '<span><b>' + escapeHtml(w.en_word) + '</b><div class="bn">' + escapeHtml(w.bangla) + '</div><div class="df">' + escapeHtml(w.en_def) + '</div></span></button>';
   }).join('');
   $('wl-levels').innerHTML = '<div class="pad" style="padding-top:0;"><h2 class="sec">Level ' + level + ' · ' + escapeHtml(L.level_name) + '</h2>' +
@@ -1447,7 +1701,7 @@ function renderMyWords(){
   $('mywords-total').textContent = list.length;
   $('mw-list').innerHTML = list.slice(0, 400).map(function(w){
     var s = getState(w.n);
-    var cls = s.known ? 'known' : !s.learnt ? 'new' : isDue(w.n) ? 'due' : s.difficult ? 'diff' : 'learnt';
+    var cls = s.known ? 'known' : !s.learnt ? 'new' : isDue(w.n) ? 'due' : isDifficultWord(s) ? 'diff' : 'learnt';
     return '<button class="word-row" type="button" data-n="' + w.n + '">' +
       '<span class="st-dot ' + cls + '"></span>' +
       '<span><b>' + escapeHtml(w.en_word) + '</b><div class="bn">' + escapeHtml(w.bangla) + '</div><div class="df">' + escapeHtml(w.en_def) + '</div></span></button>';
@@ -1472,15 +1726,15 @@ function openWordDetail(n){
       '<textarea id="dt-mem" placeholder="Write a memory hook…">' + escapeHtml(st.mem || '') + '</textarea>' +
       '<button class="btn btn-yellow" id="dt-mem-save" type="button" style="margin-top:8px;">Save mem</button></div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">' +
-      '<button class="btn ' + (st.difficult ? 'btn-yellow' : 'btn-white') + '" id="dt-diff" type="button">⚡ Difficult</button>' +
+      '<button class="btn ' + (isDifficultWord(st) ? 'btn-yellow' : 'btn-white') + '" id="dt-diff" type="button">⚡ Difficult</button>' +
       '<button class="btn ' + (st.known ? 'btn-yellow' : 'btn-white') + '" id="dt-known" type="button">✓ I know this</button>' +
       '<button class="btn btn-white" id="dt-ignore" type="button">' + (st.known ? 'Un-ignore' : 'Ignore') + '</button>' +
     '</div>' +
     '<div style="margin-top:14px;"><button class="btn btn-yellow btn-block" id="dt-review" type="button">Review this word</button></div>';
   $('dt-speaker').onclick = function(){ playWordAudio(w, this); };
   $('dt-mem-save').onclick = function(){ st.mem = $('dt-mem').value; saveProgress(); $('dt-mem-save').textContent = 'Saved ✓'; renderHome(); };
-  $('dt-diff').onclick = function(){ st.difficult = !st.difficult; saveProgress(); openWordDetail(n); renderHome(); };
-  $('dt-known').onclick = function(){ st.known = !st.known; if(st.known) st.learnt = true; saveProgress(); openWordDetail(n); renderHome(); };
+  $('dt-diff').onclick = function(){ if(isDifficultWord(st)){ st.starred = false; st.not_difficult = true; } else { st.starred = true; st.not_difficult = false; } saveProgress(); openWordDetail(n); renderHome(); };
+  $('dt-known').onclick = function(){ st.known = !st.known; if(st.known){ st.learnt = true; st.growth = 6; } saveProgress(); openWordDetail(n); renderHome(); };
   $('dt-ignore').onclick = function(){ st.known = !st.known; saveProgress(); openWordDetail(n); renderHome(); };
   $('dt-review').onclick = function(){ closeSheets(); startSession('single', {word: w}); };
   $('detail-back').classList.remove('hidden');
@@ -1492,6 +1746,7 @@ function openReviewSheet(){
   $('sr-diff-sub').textContent = difficultWords().length + ' words to practise';
   $('sheet-plant-ico').innerHTML = flowerSVG('learnt');
   $('sheet-back').classList.remove('hidden');
+  sfx('pop');
 }
 function closeSheets(){
   $('sheet-back').classList.add('hidden');
